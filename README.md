@@ -1,7 +1,19 @@
 # 生活防衛ショート動画 半自動生成（seikatsu-shorts）
 
-公的制度データ → LLM台本 → VOICEVOX音声 → Remotion で縦型ショート（1080×1920, 25〜45秒）を自動生成し、
-Discord に「動画＋タイトル＋説明欄」を届けます。**投稿だけは人がスマホから手動で行う**（スパム判定・規約対策）。
+公的制度データ → LLM台本 → VOICEVOX音声 → Remotion で、同じ題材から次の4形式を自動生成し、
+Discord に「素材＋タイトル＋説明欄」を届けます。
+
+| 形式 | サイズ | 枚数 | 向いている投稿先 |
+|---|---|---|---|
+| ショート動画 `short.mp4` | 1080×1920 / 25〜45秒 | 1本 | YouTubeショート・TikTok・リール |
+| 画像 `images/` | 1080×1350 | 内容量に応じて1〜6枚（AIが判断。1枚で収まれば1枚） | Instagram・Threads・X のカルーセル |
+| 紙芝居 `kamishibai/` | 1080×1350 | 6枚（ナレーション付き） | Instagram カルーセル・TikTokフォトモード |
+| 4コマ漫画 `manga.jpg` | 1080×1920 | 1枚 | X・Threads・Instagram・ストーリーズ |
+
+キャプションは動画用 `post.txt`、画像系用 `caption.txt`。
+キャラクター（解説役「まもるん」・相談役「ハテナちゃん」）はこのリポジトリ用のオリジナルSVGで、
+**画像生成AIを使わない**ので無料・回数制限なし・絵柄が毎回そろいます。
+AI（Gemini）の呼び出しは**1題材につき1回**（4形式ぶんの原稿をまとめて生成）なので、無料枠（1日20回程度）でも余裕があります。**投稿だけは人がスマホから手動で行う**（スパム判定・規約対策）。
 
 すべて無料枠で動きます（APIキーなしでもテンプレ台本＋無音で動作）。
 
@@ -22,7 +34,10 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(VOICEV
 | `pipeline/run.mjs` | 1本生成のオーケストレーター（題材ローテーション・履歴管理） |
 | `pipeline/notify.mjs` | Discord Webhook に動画を添付して通知 |
 | `pipeline/site.mjs` | GitHub Pages 用まとめページ（アフィリエイト枠付き）を生成 |
-| `src/` | Remotion の動画テンプレート |
+| `pipeline/formats.mjs` | 台本 → 画像/紙芝居/漫画の描画データ |
+| `pipeline/render.mjs` | 1回のバンドルで動画と静止画をまとめて書き出し |
+| `src/Short.tsx` / `Cards.tsx` / `Kamishibai.tsx` / `Manga.tsx` | 各形式のテンプレート |
+| `src/Mascot.tsx` | オリジナルキャラ（表情5種: normal/happy/surprised/worried/thinking） |
 | `.github/workflows/generate.yml` | 毎朝6時(JST)に1本生成 |
 | `.github/workflows/pages.yml` | まとめページを GitHub Pages に公開 |
 
@@ -30,7 +45,8 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(VOICEV
 
 ```bash
 npm install
-npm run generate -- --topic=kougaku-ryouyou --no-notify   # 1本生成（約2分）
+npm run generate -- --topic=kougaku-ryouyou --no-notify   # 4形式まとめて生成（約2分）
+npm run generate -- --only=cards,manga --no-notify        # 形式を絞る（video,cards,kamishibai,manga）
 npm run studio                                            # ブラウザでテンプレートを編集・プレビュー
 npm run generate:dry                                      # 台本と音声だけ（レンダリングなし）
 npm run collect                                           # Jグランツの補助金を更新
@@ -48,6 +64,7 @@ npm run site                                              # まとめページ�
 - [x] GitHub リポジトリ作成・push → https://github.com/moldiwaina/seikatsu-shorts （公開リポジトリ＝Actions無料）
 - [x] GitHub Pages 公開 → https://moldiwaina.github.io/seikatsu-shorts/
 - [x] Actions で VOICEVOX 音声付き生成を実行・成功（児童手当、28秒、2.3MB）。毎朝6時の自動実行も有効
+- [x] 画像（複数枚）・紙芝居・4コマ漫画を追加。Actions で4形式の同時生成を確認（高額療養費、74秒）
 - [ ] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）は国税庁HPが停止中（2026-12-09〜）で未照合。
       `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
@@ -63,11 +80,12 @@ npm run site                                              # まとめページ�
    gh secret set OPENAI_API_KEY   # 任意（予備系）
    ```
    登録後 `gh workflow run generate-short` で、Discordに動画が届くか確認できます
-4. **YouTube / TikTok アカウント作成**、アイコン・ヘッダー（外注するなら ココナラ等）。
+4. **YouTube / TikTok / Instagram / X / Threads のアカウント作成**（使う所だけでOK）、アイコン・ヘッダー（外注するなら ココナラ等）。
    プロフィールに まとめページ https://moldiwaina.github.io/seikatsu-shorts/ を設定
 5. **毎回の投稿**（Discord通知にもチェック項目が出ます）
    - 数字・条件を公式HPで確認 / **AI生成コンテンツのラベルをON** / 固定コメントにまとめページURL
-   - 通知が無い間は Actions の実行ページ → Artifacts から mp4 と post.txt を取得
+   - 通知が無い間は Actions の実行ページ → Artifacts から一式（zip）を取得
+   - 画像・紙芝居・漫画は投稿先が「AI生成」ラベルを求める場合のみON（絵はAI生成ではなくテンプレート描画、文章はAI生成）
 6. **アフィリエイト（ASP登録・審査）** — 審査通過後、`data/affiliates.json` にリンクを追加（またはClaudeに依頼）。
    まとめページに「PR」表記付きで自動表示されます
    ```json

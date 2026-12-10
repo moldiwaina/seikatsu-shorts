@@ -90,7 +90,7 @@ function template(seed) {
     condition: seed.condition,
     cta: '保存して見返してね',
     title: `【知らなきゃ損】${seed.name}をざっくり解説`,
-    description: `${seed.name}のポイントを30秒で解説。\n対象: ${seed.audience}\n詳細: ${seed.url}\n※${DISCLAIMER}（出典: ${seed.sourceName}）`,
+    description: `${seed.name}のポイントをざっくり解説。\n対象: ${seed.audience}\n詳細: ${seed.url}\n※${DISCLAIMER}（出典: ${seed.sourceName}）`,
     hashtags: tags,
     cards: [
       { title: `${seed.name}のポイント`, items: seed.points },
