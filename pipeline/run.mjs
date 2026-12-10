@@ -15,7 +15,10 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/
 const historyFile = p('data/history.json');
 const history = readJson(historyFile, []);
 const source = args.source || process.env.TOPIC_SOURCE || 'seeds';
-const pool = source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p('data/seeds.json'), []);
+// seeds は公式HPで照合済み(verified)のものだけ自動選択。未照合は --topic 指定時のみ使える
+const pool = (source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p('data/seeds.json'), [])).filter(
+  (s) => source === 'jgrants' || s.verified || args.topic,
+);
 if (!pool.length) throw new Error(`題材がありません (${source})`);
 const lastUsed = (id) => history.filter((h) => h.id === id).map((h) => h.date).sort().at(-1) || '';
 const seed = args.topic ? pool.find((s) => s.id === args.topic) : [...pool].sort((a, b) => lastUsed(a.id).localeCompare(lastUsed(b.id)))[0];

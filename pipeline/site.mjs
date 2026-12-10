@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { p, readJson, DISCLAIMER, SERIES } from './lib.mjs';
 
-const seeds = readJson(p('data/seeds.json'), []);
+const seeds = readJson(p('data/seeds.json'), []).filter((s) => s.verified); // 公式HPと照合済みのみ掲載
 const aff = readJson(p('data/affiliates.json'), {});
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const emph = (s) => esc(s).replace(/【(.*?)】/g, '<mark>$1</mark>');
