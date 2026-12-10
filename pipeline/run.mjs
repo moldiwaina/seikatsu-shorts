@@ -1,0 +1,75 @@
+// 1本生成: 題材選定 → 台本(LLM) → 音声(VOICEVOX) → Remotionレンダリング → Discord通知 → 履歴更新
+// 使い方: node pipeline/run.mjs [--topic=<seed id>] [--source=seeds|jgrants] [--no-render] [--no-notify]
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES } from './lib.mjs';
+import { generateScript, buildSegments } from './llm.mjs';
+import { synthesizeAll, speakerCredit } from './tts.mjs';
+import { notifyDiscord } from './notify.mjs';
+
+loadEnv();
+const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
+
+// --- 題材選定: 一番長く使っていない題材を選ぶ ---
+const historyFile = p('data/history.json');
+const history = readJson(historyFile, []);
+const source = args.source || process.env.TOPIC_SOURCE || 'seeds';
+const pool = source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p('data/seeds.json'), []);
+if (!pool.length) throw new Error(`題材がありません (${source})`);
+const lastUsed = (id) => history.filter((h) => h.id === id).map((h) => h.date).sort().at(-1) || '';
+const seed = args.topic ? pool.find((s) => s.id === args.topic) : [...pool].sort((a, b) => lastUsed(a.id).localeCompare(lastUsed(b.id)))[0];
+if (!seed) throw new Error(`題材が見つかりません: ${args.topic}`);
+console.log(`📌 題材: ${seed.name} (${seed.id})`);
+
+// --- 台本 ---
+const providers = source === 'jgrants' ? ['gemini', 'openai'] : undefined; // Jグランツはテンプレ台本がないためLLM必須
+const { script, provider, log } = await generateScript(seed, { providers });
+log.forEach((l) => console.warn('  ' + l));
+console.log(`📝 台本: ${provider}`);
+
+// --- 音声 ---
+const slug = `${today()}-${seed.id}`;
+const outDir = p('out', slug);
+fs.mkdirSync(outDir, { recursive: true });
+const raw = buildSegments(script, seed);
+const { segments, voiced } = await synthesizeAll(raw, `audio/${slug}`, p('public'));
+segments.forEach((s) => (s.durationSec = +(s.durationSec + 0.25).toFixed(3))); // 区切りの間
+console.log(`🔊 音声: ${voiced ? 'VOICEVOX' : '無音'} / 合計${segments.reduce((a, s) => a + s.durationSec, 0).toFixed(1)}秒`);
+
+const props = {
+  series: SERIES,
+  topic: seed.name,
+  category: seed.category,
+  sourceName: seed.sourceName,
+  disclaimer: DISCLAIMER,
+  credit: voiced ? await speakerCredit() : '',
+  segments,
+};
+writeJson(path.join(outDir, 'props.json'), props);
+
+const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, voiced, ...script };
+if (voiced && !meta.description.includes('VOICEVOX')) meta.description += `\n${props.credit}`;
+writeJson(path.join(outDir, 'meta.json'), meta);
+fs.writeFileSync(path.join(outDir, 'post.txt'), `${meta.title} #Shorts\n\n${meta.description}\n\n${meta.hashtags.join(' ')}\n`);
+
+// --- レンダリング ---
+const videoPath = path.join(outDir, 'short.mp4');
+if (!args['no-render']) {
+  execFileSync('npx', ['remotion', 'render', 'src/index.ts', 'Short', videoPath, `--props=${path.join(outDir, 'props.json')}`], { cwd: p(), stdio: 'inherit' });
+  console.log(`🎬 動画: ${videoPath} (${(fs.statSync(videoPath).size / 1e6).toFixed(1)}MB)`);
+}
+
+// --- 通知 ---
+if (!args['no-notify']) {
+  const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
+  try {
+    await notifyDiscord({ videoPath, meta, runUrl });
+  } catch (e) {
+    console.error('通知失敗（動画は成果物に残っています）:', e.message);
+  }
+}
+
+history.push({ id: seed.id, date: today(), provider });
+writeJson(historyFile, history);
+if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `slug=${slug}\n`);

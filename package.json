@@ -1,0 +1,29 @@
+{
+  "name": "seikatsu-shorts",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "collect": "node pipeline/collect.mjs",
+    "generate": "node pipeline/run.mjs",
+    "generate:dry": "node pipeline/run.mjs --no-render --no-notify",
+    "site": "node pipeline/site.mjs",
+    "typecheck": "tsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/google-fonts": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

@@ -1,0 +1,67 @@
+name: generate-short
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 毎朝 6:00 JST
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'data/seeds.json の id（空なら自動選択）'
+        required: false
+      source:
+        description: 'seeds または jgrants'
+        required: false
+        default: seeds
+
+permissions:
+  contents: write
+
+concurrency: generate-short
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        ports:
+          - 50021:50021
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chrome deps for Remotion
+        run: npx remotion browser ensure
+      - name: Wait for VOICEVOX
+        run: |
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:50021/version && exit 0; sleep 2; done
+          echo "::warning::VOICEVOX が起動しませんでした（無音で続行）"
+      - name: Refresh Jグランツ data (weekly, Mon)
+        if: github.event.schedule && hashFiles('data/jgrants.json') != '' 
+        run: '[ "$(TZ=Asia/Tokyo date +%u)" = "1" ] && node pipeline/collect.mjs || true'
+      - name: Generate
+        id: gen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          ARGS=""
+          [ -n "${{ inputs.topic }}" ] && ARGS="$ARGS --topic=${{ inputs.topic }}"
+          [ -n "${{ inputs.source }}" ] && ARGS="$ARGS --source=${{ inputs.source }}"
+          node pipeline/run.mjs $ARGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ steps.gen.outputs.slug }}
+          path: out/${{ steps.gen.outputs.slug }}/
+          retention-days: 14
+      - name: Commit history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/jgrants.json
+          git diff --cached --quiet || (git commit -m "chore: update history (${{ steps.gen.outputs.slug }})" && git push)
