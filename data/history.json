@@ -18,5 +18,10 @@
     "id": "shussan-ichijikin",
     "date": "2026-12-10",
     "provider": "template"
+  },
+  {
+    "id": "jukyo-kakuho",
+    "date": "2026-12-10",
+    "provider": "gemini"
   }
 ]
