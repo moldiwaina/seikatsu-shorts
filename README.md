@@ -70,17 +70,8 @@ npm run site                                              # まとめページ�
       `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
 ### あなたの作業（ここだけ残っています）
-1. **Gemini APIキー取得（3分・無料）** — https://aistudio.google.com/apikey
-   （未設定でもテンプレ台本で毎日動きます。AI台本にすると毎回言い回しが変わり、再利用コンテンツ判定を避けやすくなります）
-2. **Discord Webhook 作成（3分）** — 自分専用サーバーのチャンネル → 設定 → 連携サービス → ウェブフック → URLをコピー
-3. **Secrets 登録** — ターミナルで以下を実行し、プロンプトに値を貼り付け（画面に表示されません）
-   ```bash
-   cd ~/develop/seikatsu-shorts
-   gh secret set GEMINI_API_KEY
-   gh secret set DISCORD_WEBHOOK_URL
-   gh secret set OPENAI_API_KEY   # 任意（予備系）
-   ```
-   登録後 `gh workflow run generate-short` で、Discordに動画が届くか確認できます
+- [x] ~~Gemini APIキー・Discord Webhook の登録~~（2026-12-10 完了。Gemini台本＋Discord通知を Actions で確認済み）
+  キーを変えるときは `.env` を書き換えて `npm run secrets`
 4. **YouTube / TikTok / Instagram / X / Threads のアカウント作成**（使う所だけでOK）、アイコン・ヘッダー（外注するなら ココナラ等）。
    プロフィールに まとめページ https://moldiwaina.github.io/seikatsu-shorts/ を設定
 5. **毎回の投稿**（Discord通知にもチェック項目が出ます）
