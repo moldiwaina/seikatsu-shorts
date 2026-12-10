@@ -41,45 +41,43 @@ npm run site                                              # まとめページ�
 
 ---
 
-## ✅ あなたの作業（後回しにしたもの）
+## ✅ 進捗と、あなたの作業
 
-上から順にやれば運用開始できます。所要時間の目安つき。
+### Claude が完了済み（2026-12-10）
+- [x] seeds.json 15件を公式HPと照合（12件OK・修正反映済み。高額療養費の2026年8月「年間上限」新設、就学支援金の2026年度所得制限撤廃、URL移転3件など）
+- [x] GitHub リポジトリ作成・push → https://github.com/moldiwaina/seikatsu-shorts （公開リポジトリ＝Actions無料）
+- [x] GitHub Pages 公開 → https://moldiwaina.github.io/seikatsu-shorts/
+- [x] Actions で VOICEVOX 音声付き生成を実行・成功（児童手当、28秒、2.3MB）。毎朝6時の自動実行も有効
+- [ ] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）は国税庁HPが停止中（2026-12-09〜）で未照合。
+      `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
-### A. 公開前に必須
-1. **seeds.json の内容を公式HPで確認（30分）** — 15制度の金額・条件は作成時点（2026年12月）の知識で書いています。
-   各 `url` を開いて `facts` / `points` / `condition` が最新か確認・修正してください。特に
-   **高等学校等就学支援金・高額療養費・育児休業給付** は制度改正が続いているので要注意。
-   ※LLMは `facts` に無い数字を使えない仕組みなので、ここが正しければ動画の数字も正しくなります。
-2. **GitHub リポジトリ作成と push（5分）** — 公開リポジトリなら Actions 無料・無制限（非公開でも月2,000分の無料枠で足ります。1本約5分）。
+### あなたの作業（ここだけ残っています）
+1. **Gemini APIキー取得（3分・無料）** — https://aistudio.google.com/apikey
+   （未設定でもテンプレ台本で毎日動きます。AI台本にすると毎回言い回しが変わり、再利用コンテンツ判定を避けやすくなります）
+2. **Discord Webhook 作成（3分）** — 自分専用サーバーのチャンネル → 設定 → 連携サービス → ウェブフック → URLをコピー
+3. **Secrets 登録** — ターミナルで以下を実行し、プロンプトに値を貼り付け（画面に表示されません）
    ```bash
-   gh repo create seikatsu-shorts --public --source=. --push
+   cd ~/develop/seikatsu-shorts
+   gh secret set GEMINI_API_KEY
+   gh secret set DISCORD_WEBHOOK_URL
+   gh secret set OPENAI_API_KEY   # 任意（予備系）
+   ```
+   登録後 `gh workflow run generate-short` で、Discordに動画が届くか確認できます
+4. **YouTube / TikTok アカウント作成**、アイコン・ヘッダー（外注するなら ココナラ等）。
+   プロフィールに まとめページ https://moldiwaina.github.io/seikatsu-shorts/ を設定
+5. **毎回の投稿**（Discord通知にもチェック項目が出ます）
+   - 数字・条件を公式HPで確認 / **AI生成コンテンツのラベルをON** / 固定コメントにまとめページURL
+   - 通知が無い間は Actions の実行ページ → Artifacts から mp4 と post.txt を取得
+6. **アフィリエイト（ASP登録・審査）** — 審査通過後、`data/affiliates.json` にリンクを追加（またはClaudeに依頼）。
+   まとめページに「PR」表記付きで自動表示されます
+   ```json
+   { "*": [{ "label": "無料FP相談はこちら", "url": "https://..." }],
+     "税金": [{ "label": "確定申告ソフト", "url": "https://..." }] }
    ```
 
-### B. 通知とAI台本（任意だが推奨）
-3. **Discord Webhook 作成（3分）** — 自分専用サーバーのチャンネル → 設定 → 連携サービス → ウェブフック → URLをコピー。
-4. **Gemini APIキー取得（3分・無料）** — https://aistudio.google.com/apikey
-5. **（任意）OpenAI APIキー** — 予備系。無くてもテンプレ台本に自動フォールバックします。
-6. **GitHub Secrets 登録** — リポジトリ → Settings → Secrets and variables → Actions に
-   `DISCORD_WEBHOOK_URL` / `GEMINI_API_KEY` / `OPENAI_API_KEY`。
-7. **手動実行で動作確認** — Actions → generate-short → Run workflow。Discordに動画が届けばOK。
-
-### C. まとめページ（GitHub Pages）
-8. Settings → Pages → Source を **GitHub Actions** に変更 → Actions → pages → Run workflow。
-   公開URL（`https://<ユーザー名>.github.io/seikatsu-shorts/`）をプロフィールと固定コメントに貼る。
-
-### D. アカウント・収益化
-9. **YouTube / TikTok アカウント作成**、アイコン・ヘッダー（外注するなら ココナラ等）。
-10. **投稿時の毎回チェック**（Discord通知にも表示されます）
-    - 数字・条件を公式HPで確認 / **AI生成コンテンツのラベルをON** / 固定コメントにまとめページURL
-11. **アフィリエイト（ASP登録・審査）** — 審査通過後、`data/affiliates.json` にカテゴリ別にリンクを追加すると
-    まとめページに「PR」表記付きで自動表示されます。
-    ```json
-    { "*": [{ "label": "無料FP相談はこちら", "url": "https://..." }],
-      "税金": [{ "label": "確定申告ソフト", "url": "https://..." }] }
-    ```
-12. **題材を増やす** — `data/seeds.json` に同じ形式で追記（`id, name, category, audience, hook, points×3, condition, facts, sourceName, url`）。
-13. **（任意）事業者向けシリーズ** — Actions の Run workflow で `source=jgrants` を指定すると、
-    Jグランツの補助金で台本を作ります（LLMキー必須。Jグランツは毎週月曜に自動更新）。
+### 任意
+- 題材を増やす: `data/seeds.json` に同じ形式で追記（`verified` に照合日を入れたものだけ自動選択されます）。Claudeに頼んでもOK
+- 事業者向けシリーズ: Actions の Run workflow で `source=jgrants`（LLMキー必須。Jグランツは毎週月曜に自動更新）
 
 ### E. 運用・チューニング（4週目以降）
 - 再生維持率を見て `pipeline/llm.mjs` の `buildPrompt`（フックの型）や `buildSegments`（つなぎの言葉）を調整。
