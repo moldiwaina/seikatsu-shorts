@@ -3,5 +3,10 @@
     "id": "jidou-teate",
     "date": "2026-12-10",
     "provider": "template"
+  },
+  {
+    "id": "kougaku-ryouyou",
+    "date": "2026-12-10",
+    "provider": "template"
   }
 ]
