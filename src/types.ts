@@ -17,3 +17,34 @@ export type ShortProps = {
   credit: string; // 例: VOICEVOX:ずんだもん
   segments: Segment[];
 };
+
+export type Common = {
+  series: string;
+  topic: string;
+  category: string;
+  sourceName: string;
+  disclaimer: string;
+};
+
+// 画像投稿（カルーセル）1枚ぶん
+export type CardProps = Common & {
+  mode: 'cover' | 'card' | 'single';
+  hook: string;
+  title: string;
+  items: string[];
+  page: number;
+  total: number;
+};
+
+// 紙芝居 1枚ぶん
+export type SlideProps = Common & {
+  scene: 'hook' | 'point' | 'condition' | 'cta';
+  text: string;
+  narration: string;
+  pointNo: number;
+  page: number;
+  total: number;
+};
+
+export type MangaLine = { speaker: 'guest' | 'host'; face: 'normal' | 'happy' | 'surprised' | 'worried' | 'thinking'; text: string };
+export type MangaProps = Common & { panels: { lines: MangaLine[] }[] };

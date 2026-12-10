@@ -9,48 +9,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import { loadFont } from '@remotion/google-fonts/NotoSansJP';
 import type { Segment, ShortProps } from './types';
-
-const { fontFamily } = loadFont('normal', { weights: ['700', '900'], ignoreTooManyRequestsWarning: true });
-
-const C = {
-  bg1: '#0f172a',
-  bg2: '#1e3a8a',
-  accent: '#facc15',
-  danger: '#f43f5e',
-  card: 'rgba(255,255,255,0.08)',
-  text: '#f8fafc',
-  sub: '#cbd5e1',
-};
-
-// 【】で囲まれた部分を黄色マーカー強調
-const Emph: React.FC<{ text: string; size: number }> = ({ text, size }) => {
-  const parts = text.split(/(【[^】]*】)/g).filter(Boolean);
-  return (
-    <>
-      {parts.map((p, i) =>
-        p.startsWith('【') ? (
-          <span
-            key={i}
-            style={{
-              color: '#111827',
-              background: C.accent,
-              padding: `0 ${size * 0.15}px`,
-              borderRadius: size * 0.15,
-              boxDecorationBreak: 'clone',
-              WebkitBoxDecorationBreak: 'clone',
-            }}
-          >
-            {p.slice(1, -1)}
-          </span>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  );
-};
+import { C, Emph, fontFamily } from './theme';
 
 const Pop: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
   const frame = useCurrentFrame();

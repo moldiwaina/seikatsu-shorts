@@ -2,6 +2,7 @@
 // どのLLMの出力も「数字の事実チェック」を通らなければ破棄して次へフォールバックする。
 import { DISCLAIMER, SERIES, toSpeech } from './lib.mjs';
 
+const FACES = ['normal', 'happy', 'surprised', 'worried', 'thinking'];
 const SPEECH_MIN = 130; // 読み上げ文字数の下限（約25秒）
 const SPEECH_MAX = 290; // 上限（約45秒）
 
@@ -17,7 +18,7 @@ export function buildSegments(script, seed) {
 
 function buildPrompt(seed) {
   return `あなたは「${SERIES}」というYouTubeショート/TikTokの台本作家です。
-以下の【公式情報】だけを根拠に、30〜45秒の縦型ショート動画の台本をJSONで作ってください。
+以下の【公式情報】だけを根拠に、30〜45秒の縦型ショート動画の台本と、同じ内容の画像投稿・4コマ漫画の原稿をJSONで作ってください。
 
 # 厳守ルール
 - 【公式情報】に書かれていない金額・割合・期間・条件を絶対に書かない（誤情報防止）。数字は公式情報にあるものだけ使う。
@@ -30,18 +31,25 @@ function buildPrompt(seed) {
 - title: 投稿タイトル。40文字以内。#Shorts は不要。
 - description: 概要欄。3〜4行。最後の行に必ず「${DISCLAIMER}」と出典「${seed.sourceName}」を入れる。
 - hashtags: 5個。#付き。
+- cards: 画像投稿（Instagram等のカルーセル）用。内容量に応じて1〜5枚。1枚で収まるなら1枚でよい。
+  各カードは title（15文字以内）と items（1〜4個、各30文字以内の箇条書き）。
+- manga: 4コマ漫画。ちょうど4コマ。各コマは lines（1〜2個）。
+  各lineは speaker（"guest"=制度を知らない相談者 / "host"=解説役）、face（"normal","happy","surprised","worried","thinking"のどれか）、text（30文字以内のセリフ）。
+  1コマ目で困りごと、2〜3コマ目で解説、4コマ目でオチと「公式HPで確認」を自然に入れる。
 
 # 公式情報（制度名: ${seed.name} / 対象: ${seed.audience} / 出典: ${seed.sourceName}）
 ${seed.facts}
 
 # 出力形式（JSONのみ）
-{"hook":"","points":["","",""],"condition":"","cta":"","title":"","description":"","hashtags":[""]}`;
+{"hook":"","points":["","",""],"condition":"","cta":"","title":"","description":"","hashtags":[""],
+ "cards":[{"title":"","items":[""]}],
+ "manga":[{"lines":[{"speaker":"guest","face":"worried","text":""}]},{"lines":[]},{"lines":[]},{"lines":[]}]}`;
 }
 
 async function gemini(prompt) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY 未設定');
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -84,6 +92,16 @@ function template(seed) {
     title: `【知らなきゃ損】${seed.name}をざっくり解説`,
     description: `${seed.name}のポイントを30秒で解説。\n対象: ${seed.audience}\n詳細: ${seed.url}\n※${DISCLAIMER}（出典: ${seed.sourceName}）`,
     hashtags: tags,
+    cards: [
+      { title: `${seed.name}のポイント`, items: seed.points },
+      { title: '条件・手続き', items: [seed.condition, '最新情報は【公式HP】で確認'] },
+    ],
+    manga: [
+      { lines: [{ speaker: 'guest', face: 'worried', text: `ねえ、【${seed.name}】って知ってる？` }, { speaker: 'host', face: 'happy', text: '知らないと損する制度だよ！' }] },
+      { lines: [{ speaker: 'host', face: 'normal', text: seed.points[0] }, { speaker: 'guest', face: 'surprised', text: 'えっ、そうなの！？' }] },
+      { lines: [{ speaker: 'host', face: 'normal', text: seed.points[1] }, { speaker: 'host', face: 'happy', text: seed.points[2] }] },
+      { lines: [{ speaker: 'host', face: 'thinking', text: seed.condition }, { speaker: 'guest', face: 'happy', text: '公式HPで確認してみる！' }] },
+    ],
   });
 }
 
@@ -109,6 +127,19 @@ export function validate(script, seed) {
   for (const k of ['hook', 'condition', 'cta', 'title', 'description']) if (typeof script[k] !== 'string' || !script[k]) errs.push(`${k}がない`);
   if (!Array.isArray(script.points) || script.points.length !== 3) errs.push('pointsが3つでない');
   if (!Array.isArray(script.hashtags)) errs.push('hashtagsがない');
+  if (!Array.isArray(script.cards) || script.cards.length < 1 || script.cards.length > 5) errs.push('cardsが1〜5枚でない');
+  else for (const c of script.cards) if (typeof c?.title !== 'string' || !Array.isArray(c.items) || c.items.length < 1 || c.items.length > 4) errs.push('cardの形式不正');
+  if (!Array.isArray(script.manga) || script.manga.length !== 4) errs.push('mangaが4コマでない');
+  else
+    for (const m of script.manga) {
+      if (!Array.isArray(m?.lines) || m.lines.length < 1 || m.lines.length > 2) { errs.push('コマのセリフ数不正'); continue; }
+      for (const l of m.lines) {
+        if (!['guest', 'host'].includes(l.speaker)) l.speaker = 'host';
+        if (!FACES.includes(l.face)) l.face = 'normal';
+        if (typeof l.text !== 'string' || !l.text) errs.push('セリフが空');
+        else if (toSpeech(l.text).length > 40) errs.push(`セリフが長い: ${l.text}`);
+      }
+    }
   if (errs.length) return errs;
 
   const spoken = buildSegments(script, seed).map((x) => x.speech).join('');
@@ -117,7 +148,9 @@ export function validate(script, seed) {
   // 事実チェック: 台本中の数字は公式情報（facts/hook/points/condition）に存在するものだけ許可
   const allowed = numbers([seed.facts, seed.hook, ...(seed.points || []), seed.condition].join(' '));
   for (const n of ['1', '2', '3', '30', '45']) allowed.add(n); // 「3つ」「1か所」等の一般的な数
-  const used = numbers([script.hook, ...script.points, script.condition, script.title].join(' '));
+  const used = numbers(
+    [script.hook, ...script.points, script.condition, script.title, ...script.cards.flatMap((c) => [c.title, ...c.items]), ...script.manga.flatMap((m) => m.lines.map((l) => l.text))].join(' '),
+  );
   const bad = [...used].filter((n) => !allowed.has(n));
   if (bad.length) errs.push(`公式情報にない数字: ${bad.join(', ')}`);
 

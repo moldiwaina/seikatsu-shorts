@@ -1,12 +1,13 @@
 // 1本生成: 題材選定 → 台本(LLM) → 音声(VOICEVOX) → Remotionレンダリング → Discord通知 → 履歴更新
-// 使い方: node pipeline/run.mjs [--topic=<seed id>] [--source=seeds|jgrants] [--no-render] [--no-notify]
+// 使い方: node pipeline/run.mjs [--topic=<seed id>] [--source=seeds|jgrants] [--only=video,cards,kamishibai,manga] [--no-render] [--no-notify]
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES } from './lib.mjs';
 import { generateScript, buildSegments } from './llm.mjs';
 import { synthesizeAll, speakerCredit } from './tts.mjs';
 import { notifyDiscord } from './notify.mjs';
+import { buildCards, buildSlides, buildManga } from './formats.mjs';
+import { renderAll } from './render.mjs';
 
 loadEnv();
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
@@ -55,19 +56,27 @@ const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, voiced, .
 if (voiced && !meta.description.includes('VOICEVOX')) meta.description += `\n${props.credit}`;
 writeJson(path.join(outDir, 'meta.json'), meta);
 fs.writeFileSync(path.join(outDir, 'post.txt'), `${meta.title} #Shorts\n\n${meta.description}\n\n${meta.hashtags.join(' ')}\n`);
+// 画像・紙芝居・漫画の投稿用キャプション（音声クレジット不要）
+fs.writeFileSync(path.join(outDir, 'caption.txt'), `${meta.title}\n\n${script.description}\n\n保存して見返してね📌\n${meta.hashtags.join(' ')}\n`);
 
-// --- レンダリング ---
-const videoPath = path.join(outDir, 'short.mp4');
+// --- レンダリング（動画・画像・紙芝居・漫画）---
+const only = new Set(String(args.only || 'video,cards,kamishibai,manga').split(','));
+let files = { video: null, cards: [], kamishibai: [], manga: [] };
 if (!args['no-render']) {
-  execFileSync('npx', ['remotion', 'render', 'src/index.ts', 'Short', videoPath, `--props=${path.join(outDir, 'props.json')}`], { cwd: p(), stdio: 'inherit' });
-  console.log(`🎬 動画: ${videoPath} (${(fs.statSync(videoPath).size / 1e6).toFixed(1)}MB)`);
+  files = await renderAll({
+    outDir,
+    video: only.has('video') ? props : null,
+    cards: only.has('cards') ? buildCards(script, seed) : null,
+    slides: only.has('kamishibai') ? buildSlides(segments, seed) : null,
+    manga: only.has('manga') ? buildManga(script, seed) : null,
+  });
 }
 
 // --- 通知 ---
 if (!args['no-notify']) {
   const runUrl = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
   try {
-    await notifyDiscord({ videoPath, meta, runUrl });
+    await notifyDiscord({ files, meta, runUrl });
   } catch (e) {
     console.error('通知失敗（動画は成果物に残っています）:', e.message);
   }
