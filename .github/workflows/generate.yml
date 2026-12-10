@@ -22,11 +22,10 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    services:
-      voicevox:
-        image: voicevox/voicevox_engine:cpu-latest
-        ports:
-          - 50021:50021
+    env:
+      # bgm = 声なし・オリジナルBGMのみ（既定） / voice = VOICEVOX読み上げ
+      # 切り替えは GitHub の Settings → Variables で AUDIO_MODE を設定
+      AUDIO_MODE: ${{ vars.AUDIO_MODE || 'bgm' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,8 +35,10 @@ jobs:
       - run: npm ci
       - name: Install Chrome deps for Remotion
         run: npx remotion browser ensure
-      - name: Wait for VOICEVOX
+      - name: Start VOICEVOX (voice mode only)
+        if: env.AUDIO_MODE == 'voice'
         run: |
+          docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-latest
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:50021/version && exit 0; sleep 2; done
           echo "::warning::VOICEVOX が起動しませんでした（無音で続行）"
       - name: Refresh Jグランツ data (weekly, Mon)

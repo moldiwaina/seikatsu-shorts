@@ -26,6 +26,13 @@ export async function engineAvailable() {
   }
 }
 
+// BGMのみ（声なし）のとき: 画面の文字を読み切れる尺にする
+const READ_CHARS_PER_SEC = 7;
+export function readingDuration(text) {
+  const n = text.replace(/[【】\s]/g, '').length;
+  return Math.max(3.2, 1.5 + n / READ_CHARS_PER_SEC);
+}
+
 // RIFF WAVヘッダから秒数を計算
 function wavDuration(buf) {
   const byteRate = buf.readUInt32LE(28);

@@ -96,9 +96,14 @@ export const Short: React.FC<ShortProps> = (props) => {
   const points = props.segments.filter((s) => s.kind === 'point');
   const pointIdx = (seg: Segment) => points.indexOf(seg);
   const bgShift = interpolate(frame, [0, durationInFrames], [0, 40]);
+  // BGM: 頭0.3秒でフェードイン、最後1秒でフェードアウト
+  const bgmVolume = (f: number) =>
+    0.8 * Math.min(1, interpolate(f, [0, fps * 0.3], [0, 1], { extrapolateRight: 'clamp' }), interpolate(f, [durationInFrames - fps, durationInFrames], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
 
   return (
     <AbsoluteFill style={{ fontFamily, background: `linear-gradient(${160 + bgShift}deg, ${C.bg1} 0%, ${C.bg2} 100%)` }}>
+      {props.bgm ? <Audio src={staticFile(props.bgm)} loop volume={bgmVolume} /> : null}
+
       {/* 進行バー */}
       <div style={{ position: 'absolute', top: 0, left: 0, height: 14, width: `${(frame / durationInFrames) * 100}%`, background: C.accent }} />
 

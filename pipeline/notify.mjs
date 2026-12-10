@@ -41,7 +41,7 @@ export async function notifyDiscord({ files, meta, runUrl }) {
     return false;
   }
   const head = [
-    `🎬 **${meta.topic}** の投稿セットができました（台本: ${meta.provider}${meta.voiced ? '' : ' / ⚠無音'}）`,
+    `🎬 **${meta.topic}** の投稿セットができました（台本: ${meta.provider}${meta.audio === 'bgm' ? ' / BGMのみ' : meta.voiced ? '' : ' / ⚠無音'}）`,
     '**タイトル**',
     '```' + meta.title + ' #Shorts```',
     '**説明欄・キャプション**',

@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES } from './lib.mjs';
 import { generateScript, buildSegments } from './llm.mjs';
-import { synthesizeAll, speakerCredit } from './tts.mjs';
+import { synthesizeAll, speakerCredit, readingDuration } from './tts.mjs';
+import { ensureBgm } from './bgm.mjs';
 import { notifyDiscord } from './notify.mjs';
 import { buildCards, buildSlides, buildManga } from './formats.mjs';
 import { renderAll } from './render.mjs';
@@ -32,14 +33,22 @@ const { script, provider, log } = await generateScript(seed, { providers });
 log.forEach((l) => console.warn('  ' + l));
 console.log(`📝 台本: ${provider}`);
 
-// --- 音声 ---
+// --- 音声 --- AUDIO_MODE=bgm（既定: 声なし・BGMのみ） / voice（VOICEVOX読み上げ）
+const audioMode = process.env.AUDIO_MODE || 'bgm';
 const slug = `${today()}-${seed.id}`;
 const outDir = p('out', slug);
 fs.mkdirSync(outDir, { recursive: true });
 const raw = buildSegments(script, seed);
-const { segments, voiced } = await synthesizeAll(raw, `audio/${slug}`, p('public'));
-segments.forEach((s) => (s.durationSec = +(s.durationSec + 0.25).toFixed(3))); // 区切りの間
-console.log(`🔊 音声: ${voiced ? 'VOICEVOX' : '無音'} / 合計${segments.reduce((a, s) => a + s.durationSec, 0).toFixed(1)}秒`);
+let segments, voiced, bgm = null;
+if (audioMode === 'voice') {
+  ({ segments, voiced } = await synthesizeAll(raw, `audio/${slug}`, p('public')));
+  segments.forEach((s) => (s.durationSec = +(s.durationSec + 0.25).toFixed(3))); // 区切りの間
+} else {
+  segments = raw.map((s) => ({ ...s, audio: null, durationSec: +readingDuration(s.text).toFixed(3) }));
+  voiced = false;
+  bgm = ensureBgm(p('public'));
+}
+console.log(`🔊 音声: ${voiced ? 'VOICEVOX' : bgm ? 'BGMのみ' : '無音'} / 合計${segments.reduce((a, s) => a + s.durationSec, 0).toFixed(1)}秒`);
 
 const props = {
   series: SERIES,
@@ -49,10 +58,11 @@ const props = {
   disclaimer: DISCLAIMER,
   credit: voiced ? await speakerCredit() : '',
   segments,
+  bgm,
 };
 writeJson(path.join(outDir, 'props.json'), props);
 
-const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, voiced, ...script };
+const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, voiced, audio: voiced ? 'voice' : bgm ? 'bgm' : 'silent', ...script };
 if (voiced && !meta.description.includes('VOICEVOX')) meta.description += `\n${props.credit}`;
 writeJson(path.join(outDir, 'meta.json'), meta);
 fs.writeFileSync(path.join(outDir, 'post.txt'), `${meta.title} #Shorts\n\n${meta.description}\n\n${meta.hashtags.join(' ')}\n`);

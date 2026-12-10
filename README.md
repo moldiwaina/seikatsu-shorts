@@ -1,6 +1,6 @@
 # 生活防衛ショート動画 半自動生成（seikatsu-shorts）
 
-公的制度データ → LLM台本 → VOICEVOX音声 → Remotion で、同じ題材から次の4形式を自動生成し、
+公的制度データ → LLM台本 → Remotion（字幕＋オリジナルBGM）で、同じ題材から次の4形式を自動生成し、
 Discord に「素材＋タイトル＋説明欄」を届けます。
 
 | 形式 | サイズ | 枚数 | 向いている投稿先 |
@@ -19,7 +19,7 @@ AI（Gemini）の呼び出しは**1題材につき1回**（4形式ぶんの原�
 
 ```
 data/seeds.json ─┐                      ┌→ out/<日付-id>/short.mp4 / post.txt / meta.json
-data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(VOICEVOX) → Remotion → Discord通知
+data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(BGM / VOICEVOX) → Remotion → Discord通知
                      └ 公式情報にない数字が出たら自動で破棄
 ```
 
@@ -30,7 +30,8 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(VOICEV
 | `data/seeds.json` | 個人向け公的制度15件（公式情報・公式URL・手書き台本） |
 | `pipeline/collect.mjs` | Jグランツ公開API（無料・認証不要）から受付中の補助金を収集 → `data/jgrants.json` |
 | `pipeline/llm.mjs` | 台本生成。Gemini → OpenAI → テンプレの順にフォールバック。数字の事実チェック付き |
-| `pipeline/tts.mjs` | VOICEVOX ENGINE で区間ごとに音声合成（未起動なら無音で続行） |
+| `pipeline/bgm.mjs` | オリジナルBGMをコードで合成（96BPM・約20秒ループ。著作権は自分のもの） |
+| `pipeline/tts.mjs` | 声なし時は字幕を読み切れる尺を計算。`AUDIO_MODE=voice` 時は VOICEVOX で音声合成 |
 | `pipeline/run.mjs` | 1本生成のオーケストレーター（題材ローテーション・履歴管理） |
 | `pipeline/notify.mjs` | Discord Webhook に動画を添付して通知 |
 | `pipeline/site.mjs` | GitHub Pages 用まとめページ（アフィリエイト枠付き）を生成 |
@@ -53,7 +54,7 @@ npm run collect                                           # Jグランツの補�
 npm run site                                              # まとめページを _site/ に生成
 ```
 
-音声付きにするにはローカルで VOICEVOX アプリ（またはENGINE）を起動しておくだけ（`http://127.0.0.1:50021`）。
+動画は既定で**声なし・オリジナルBGMのみ**（`AUDIO_MODE=bgm`）。読み上げに戻すときは `AUDIO_MODE=voice` にして VOICEVOX（`http://127.0.0.1:50021`）を起動。
 
 ---
 
@@ -100,11 +101,14 @@ npm run site                                              # まとめページ�
 ### E. 運用・チューニング（4週目以降）
 - 再生維持率を見て `pipeline/llm.mjs` の `buildPrompt`（フックの型）や `buildSegments`（つなぎの言葉）を調整。
 - 見た目は `npm run studio` で `src/Short.tsx` を編集しながら確認。
-- 声を変える: `.env` / Secrets で `VOICEVOX_SPEAKER`（話者ID）。クレジット表記は自動で切り替わります。
+- 声あり／BGMのみの切り替え: GitHub の Settings → Secrets and variables → Actions → Variables に `AUDIO_MODE` を `voice` で追加すると読み上げ付きに戻ります（未設定なら BGM のみ）。
+- 声を変える（voice時）: `VOICEVOX_SPEAKER`（話者ID）。聞き比べは Actions の `voice-samples` を実行。クレジット表記は自動で切り替わります。
+- BGM を差し替える: `public/bgm/bgm.wav` を好きな曲（利用規約を確認したもの）に置き換え、`.gitignore` の `public/bgm/` を外してコミット。
 
 ## 規約・注意
 
-- **VOICEVOX**: 商用利用可。動画内と説明欄に `VOICEVOX:キャラ名` のクレジットを自動で入れています。キャラごとの規約も確認してください。
+- **BGM**: `pipeline/bgm.mjs` がその場で合成するオリジナル曲なので、素材サイトの規約やクレジット表記は不要です。
+- **VOICEVOX**（voice時のみ）: 商用利用可。動画内と説明欄に `VOICEVOX:キャラ名` のクレジットを自動で入れています。キャラごとの規約も確認してください。
 - **Remotion**: 個人・従業員3名以下の企業は無料ライセンス（それ以上は有料）。
 - **フォント**: Noto Sans JP（OFL、商用可）を Google Fonts から読み込み。
 - 動画・説明欄・まとめページには「最新の申請要件は各自治体・省庁の公式HPをご確認ください」を必ず表示。

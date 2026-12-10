@@ -16,6 +16,7 @@ export type ShortProps = {
   disclaimer: string;
   credit: string; // 例: VOICEVOX:ずんだもん
   segments: Segment[];
+  bgm?: string | null; // public/ からの相対パス（声なしのとき）
 };
 
 export type Common = {
