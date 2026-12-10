@@ -46,22 +46,36 @@ ${seed.facts}
  "manga":[{"lines":[{"speaker":"guest","face":"worried","text":""}]},{"lines":[]},{"lines":[]},{"lines":[]}]}`;
 }
 
+// 混雑(503)・一時的な制限(429/500)は待って再試行し、それでもダメなら軽量モデルに切り替える
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function gemini(prompt) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY 未設定');
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!r.ok) throw new Error(`Gemini HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
-  const j = await r.json();
-  return j.candidates?.[0]?.content?.parts?.map((x) => x.text).join('') ?? '';
+  const models = [process.env.GEMINI_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest'].filter((m, i, a) => a.indexOf(m) === i);
+  let last;
+  for (const model of models) {
+    for (const wait of [0, 15000, 45000]) {
+      if (wait) await sleep(wait);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
+        }),
+        signal: AbortSignal.timeout(90000),
+      }).catch((e) => ({ ok: false, status: 0, text: async () => e.message }));
+      if (r.ok) {
+        const j = await r.json();
+        if (model !== models[0]) console.warn(`  Gemini: ${model} で生成`);
+        return j.candidates?.[0]?.content?.parts?.map((x) => x.text).join('') ?? '';
+      }
+      last = `Gemini(${model}) HTTP ${r.status}: ${(await r.text()).slice(0, 160)}`;
+      console.warn(`  ${last.split('\n')[0]}`);
+      if (![0, 429, 500, 502, 503, 504].includes(r.status)) throw new Error(last); // キー不正などは再試行しない
+    }
+  }
+  throw new Error(last);
 }
 
 async function openai(prompt) {
