@@ -13,5 +13,10 @@
     "id": "kougaku-ryouyou",
     "date": "2026-12-10",
     "provider": "template"
+  },
+  {
+    "id": "shussan-ichijikin",
+    "date": "2026-12-10",
+    "provider": "template"
   }
 ]
