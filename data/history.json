@@ -23,5 +23,10 @@
     "id": "jukyo-kakuho",
     "date": "2026-12-10",
     "provider": "gemini"
+  },
+  {
+    "id": "shoubyou-teate",
+    "date": "2026-12-11",
+    "provider": "gemini"
   }
 ]
