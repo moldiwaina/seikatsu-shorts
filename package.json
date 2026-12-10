@@ -8,7 +8,8 @@
     "generate": "node pipeline/run.mjs",
     "generate:dry": "node pipeline/run.mjs --no-render --no-notify",
     "site": "node pipeline/site.mjs",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "secrets": "node pipeline/push-secrets.mjs"
   },
   "keywords": [],
   "author": "",
