@@ -69,6 +69,13 @@ npm run site                                              # まとめページ�
 - [ ] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）は国税庁HPが停止中（2026-12-09〜）で未照合。
       `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
+### フリーランス向けシリーズ（自分用の通知）
+毎朝6時、生活防衛シリーズとは別に「フリーランスの節税・公的制度」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
+- 題材: `data/freelance.json`（12件。青色申告75万円・小規模企業共済・経営セーフティ共済・iDeCo 7.5万円・少額減価償却40万円・インボイス3割特例・基礎控除・ふるさと納税上限・フリーランス法・トラブル110番・付加年金・国民年金前納）。財務省・中小機構・厚労省・年金機構の公式ページで 2026-12-11 に照合済み
+- 手動実行: Actions → generate-short → series に `freelance`（両方なら `both`）
+- ローカル: `node pipeline/run.mjs --series=freelance`
+- 通知先: Secrets の `DISCORD_WEBHOOK_URL_FREELANCE`（未設定なら通知だけスキップ）
+
 ### あなたの作業（ここだけ残っています）
 - [x] ~~Gemini APIキー・Discord Webhook の登録~~（2026-12-10 完了。Gemini台本＋Discord通知を Actions で確認済み）
   キーを変えるときは `.env` を書き換えて `npm run secrets`

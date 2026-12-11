@@ -1,6 +1,7 @@
 // Discord Webhook（無料）に 動画・画像・紙芝居・漫画 と投稿用テキストを送る。未設定ならスキップ。
 import fs from 'node:fs';
 import path from 'node:path';
+import { SERIES_CONFIG, SERIES_ID } from './lib.mjs';
 
 const LIMIT = 9.5 * 1024 * 1024; // 無料サーバーの添付上限 10MB/メッセージ を安全側で
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,9 +36,10 @@ async function postFiles(hook, label, files) {
 }
 
 export async function notifyDiscord({ files, meta, runUrl }) {
-  const hook = process.env.DISCORD_WEBHOOK_URL;
+  const env = SERIES_CONFIG[SERIES_ID].webhookEnv; // シリーズごとに別チャンネル
+  const hook = process.env[env];
   if (!hook) {
-    console.log('DISCORD_WEBHOOK_URL 未設定のため通知スキップ');
+    console.log(`${env} 未設定のため通知スキップ`);
     return false;
   }
   const head = [

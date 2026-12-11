@@ -5,8 +5,26 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const p = (...xs) => path.join(ROOT, ...xs);
 
-export const DISCLAIMER = '最新の申請要件は各自治体・省庁の公式HPをご確認ください';
-export const SERIES = '知らなきゃ損する公的制度';
+// シリーズ（題材ファイル・タイトル・通知先）。--series=freelance か環境変数 SERIES_ID で切り替え
+export const SERIES_CONFIG = {
+  main: {
+    title: '知らなきゃ損する公的制度',
+    seeds: 'data/seeds.json',
+    webhookEnv: 'DISCORD_WEBHOOK_URL',
+    disclaimer: '最新の申請要件は各自治体・省庁の公式HPをご確認ください',
+  },
+  freelance: {
+    title: 'フリーランスの節税・公的制度',
+    seeds: 'data/freelance.json',
+    webhookEnv: 'DISCORD_WEBHOOK_URL_FREELANCE',
+    disclaimer: '最新の要件は国税庁・各省庁の公式HPで確認し、個別の判断は税理士・税務署へ',
+  },
+};
+const argSeries = process.argv.find((a) => a.startsWith('--series='))?.split('=')[1];
+export const SERIES_ID = argSeries || process.env.SERIES_ID || 'main';
+if (!SERIES_CONFIG[SERIES_ID]) throw new Error(`不明なシリーズ: ${SERIES_ID}（${Object.keys(SERIES_CONFIG).join(' / ')}）`);
+export const SERIES = SERIES_CONFIG[SERIES_ID].title;
+export const DISCLAIMER = SERIES_CONFIG[SERIES_ID].disclaimer;
 
 // .env を（あれば）読み込む。依存パッケージなし。
 export function loadEnv() {

@@ -12,6 +12,10 @@ on:
         description: 'seeds または jgrants'
         required: false
         default: seeds
+      series:
+        description: 'main（生活防衛）/ freelance（フリーランス）/ both'
+        required: false
+        default: main
 
 permissions:
   contents: write
@@ -46,6 +50,7 @@ jobs:
         run: '[ "$(TZ=Asia/Tokyo date +%u)" = "1" ] && node pipeline/collect.mjs || true'
       - name: Generate
         id: gen
+        if: ${{ github.event_name == 'schedule' || inputs.series == '' || inputs.series == 'main' || inputs.series == 'both' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -56,13 +61,29 @@ jobs:
           [ -n "${{ inputs.source }}" ] && ARGS="$ARGS --source=${{ inputs.source }}"
           node pipeline/run.mjs $ARGS
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.gen.outputs.slug != '' }}
         with:
           name: short-${{ steps.gen.outputs.slug }}
           path: out/${{ steps.gen.outputs.slug }}/
           retention-days: 14
+      - name: Generate (freelance)
+        id: genfl
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.series == 'freelance' || inputs.series == 'both') }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DISCORD_WEBHOOK_URL_FREELANCE: ${{ secrets.DISCORD_WEBHOOK_URL_FREELANCE }}
+        run: node pipeline/run.mjs --series=freelance
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.genfl.outputs.slug != '' }}
+        with:
+          name: freelance-${{ steps.genfl.outputs.slug }}
+          path: out/${{ steps.genfl.outputs.slug }}/
+          retention-days: 14
       - name: Commit history
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json data/jgrants.json
-          git diff --cached --quiet || (git commit -m "chore: update history (${{ steps.gen.outputs.slug }})" && git push)
+          git diff --cached --quiet || (git commit -m "chore: update history (${{ steps.gen.outputs.slug }} ${{ steps.genfl.outputs.slug }})" && git push)

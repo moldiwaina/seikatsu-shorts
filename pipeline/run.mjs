@@ -2,7 +2,7 @@
 // 使い方: node pipeline/run.mjs [--topic=<seed id>] [--source=seeds|jgrants] [--only=video,cards,kamishibai,manga] [--no-render] [--no-notify]
 import fs from 'node:fs';
 import path from 'node:path';
-import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES } from './lib.mjs';
+import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES, SERIES_ID, SERIES_CONFIG } from './lib.mjs';
 import { generateScript, buildSegments } from './llm.mjs';
 import { synthesizeAll, speakerCredit, readingDuration } from './tts.mjs';
 import { ensureBgm } from './bgm.mjs';
@@ -18,14 +18,14 @@ const historyFile = p('data/history.json');
 const history = readJson(historyFile, []);
 const source = args.source || process.env.TOPIC_SOURCE || 'seeds';
 // seeds は公式HPで照合済み(verified)のものだけ自動選択。未照合は --topic 指定時のみ使える
-const pool = (source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p('data/seeds.json'), [])).filter(
+const pool = (source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p(SERIES_CONFIG[SERIES_ID].seeds), [])).filter(
   (s) => source === 'jgrants' || s.verified || args.topic,
 );
 if (!pool.length) throw new Error(`題材がありません (${source})`);
 const lastUsed = (id) => history.filter((h) => h.id === id).map((h) => h.date).sort().at(-1) || '';
 const seed = args.topic ? pool.find((s) => s.id === args.topic) : [...pool].sort((a, b) => lastUsed(a.id).localeCompare(lastUsed(b.id)))[0];
 if (!seed) throw new Error(`題材が見つかりません: ${args.topic}`);
-console.log(`📌 題材: ${seed.name} (${seed.id})`);
+console.log(`📌 [${SERIES}] 題材: ${seed.name} (${seed.id})`);
 
 // --- 台本 ---
 const providers = source === 'jgrants' ? ['gemini', 'openai'] : undefined; // Jグランツはテンプレ台本がないためLLM必須

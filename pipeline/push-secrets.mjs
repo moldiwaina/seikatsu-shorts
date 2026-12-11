@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { p } from './lib.mjs';
 
-const NAMES = ['GEMINI_API_KEY', 'DISCORD_WEBHOOK_URL', 'OPENAI_API_KEY'];
+const NAMES = ['GEMINI_API_KEY', 'DISCORD_WEBHOOK_URL', 'DISCORD_WEBHOOK_URL_FREELANCE', 'OPENAI_API_KEY'];
 const file = p('.env');
 if (!fs.existsSync(file)) {
   console.error('.env が見つかりません');
@@ -23,7 +23,7 @@ for (const name of NAMES) {
     console.log(`– ${name}: 空なのでスキップ`);
     continue;
   }
-  if (name === 'DISCORD_WEBHOOK_URL' && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(v)) {
+  if (name.startsWith('DISCORD_WEBHOOK_URL') && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(v)) {
     console.log(`✗ ${name}: Discord の Webhook URL の形ではありません（https://discord.com/api/webhooks/… ）`);
     continue;
   }
