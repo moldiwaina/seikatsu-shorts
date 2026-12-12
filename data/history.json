@@ -43,5 +43,15 @@
     "id": "fl-shoukibo-kyosai",
     "date": "2026-12-12",
     "provider": "template"
+  },
+  {
+    "id": "nenkin-menjo",
+    "date": "2026-12-13",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-safety-kyosai",
+    "date": "2026-12-13",
+    "provider": "gemini"
   }
 ]
