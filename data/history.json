@@ -58,5 +58,15 @@
     "id": "fl-safety-kyosai",
     "date": "2026-12-13",
     "provider": "gemini"
+  },
+  {
+    "id": "furusato-nouzei",
+    "date": "2026-12-14",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-ideco-75",
+    "date": "2026-12-14",
+    "provider": "gemini"
   }
 ]
