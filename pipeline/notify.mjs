@@ -55,6 +55,12 @@ export async function notifyDiscord({ files, meta, runUrl }) {
   if (v && fs.statSync(v).size > LIMIT) head.push(`動画は添付上限超のためこちらから: ${runUrl || '(ローカル実行)'}`);
   await post(hook, head.join('\n'), v && fs.statSync(v).size <= LIMIT ? [v] : []);
   await sleep(800);
+  // 自分用メモ: 公式情報から手で書いた損得（AIの台本とは別）
+  if (meta.memo) {
+    const m = meta.memo;
+    await post(hook, ['🧾 **本当に得？ 自分用メモ**', `**✅ 実際に得すること**\n${m.merit}`, `**⚠️ デメリット・注意**\n${m.demerit}`, `**👤 向いている人**\n${m.fit}`, m.taxNote ? `※${m.taxNote}` : ''].filter(Boolean).join('\n\n'), []);
+    await sleep(800);
+  }
   if (files.cards.length) await postFiles(hook, `🖼 **画像投稿**（${files.cards.length}枚・Instagram/Threads/X向けカルーセル）`, files.cards);
   if (files.kamishibai.length) await postFiles(hook, `📜 **紙芝居**（${files.kamishibai.length}枚）`, files.kamishibai);
   if (files.manga.length) await postFiles(hook, '📖 **4コマ漫画**', files.manga);

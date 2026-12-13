@@ -62,7 +62,7 @@ const props = {
 };
 writeJson(path.join(outDir, 'props.json'), props);
 
-const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, voiced, audio: voiced ? 'voice' : bgm ? 'bgm' : 'silent', ...script };
+const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, memo: seed.merit ? { merit: seed.merit, demerit: seed.demerit, fit: seed.fit, taxNote: seed.taxNote } : null, voiced, audio: voiced ? 'voice' : bgm ? 'bgm' : 'silent', ...script };
 if (voiced && !meta.description.includes('VOICEVOX')) meta.description += `\n${props.credit}`;
 writeJson(path.join(outDir, 'meta.json'), meta);
 fs.writeFileSync(path.join(outDir, 'post.txt'), `${meta.title} #Shorts\n\n${meta.description}\n\n${meta.hashtags.join(' ')}\n`);

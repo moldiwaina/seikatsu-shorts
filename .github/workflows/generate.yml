@@ -73,7 +73,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DISCORD_WEBHOOK_URL_FREELANCE: ${{ secrets.DISCORD_WEBHOOK_URL_FREELANCE }}
-        run: node pipeline/run.mjs --series=freelance
+        run: |
+          ARGS="--series=freelance"
+          [ "${{ inputs.series }}" = "freelance" ] && [ -n "${{ inputs.topic }}" ] && ARGS="$ARGS --topic=${{ inputs.topic }}"
+          node pipeline/run.mjs $ARGS
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.genfl.outputs.slug != '' }}
         with:

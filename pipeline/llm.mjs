@@ -39,7 +39,14 @@ function buildPrompt(seed) {
 
 # 公式情報（制度名: ${seed.name} / 対象: ${seed.audience} / 出典: ${seed.sourceName}）
 ${seed.facts}
-
+${seed.merit ? `
+# 本当の損得（必ず台本に反映する）
+- 実際に得すること: ${seed.merit}
+- デメリット・注意: ${seed.demerit}
+- 向いている人: ${seed.fit}
+→「経費になる」「控除になる」だけで終わらせない。払ったお金が戻るのか・掛け捨てか・後で課税されるのか、何がどれだけ得かを視聴者が判断できるように書く。
+→ points の少なくとも1つは「実際に得すること」、condition は「デメリット」か「向いていない人」にする。cards・manga にも損得とデメリットを入れる。
+` : ''}
 # 出力形式（JSONのみ）
 {"hook":"","points":["","",""],"condition":"","cta":"","title":"","description":"","hashtags":[""],
  "cards":[{"title":"","items":[""]}],
@@ -160,7 +167,7 @@ export function validate(script, seed) {
   if (spoken.length < SPEECH_MIN || spoken.length > SPEECH_MAX) errs.push(`読み上げ文字数${spoken.length}が範囲外(${SPEECH_MIN}-${SPEECH_MAX})`);
 
   // 事実チェック: 台本中の数字は公式情報（facts/hook/points/condition）に存在するものだけ許可
-  const allowed = numbers([seed.facts, seed.hook, ...(seed.points || []), seed.condition].join(' '));
+  const allowed = numbers([seed.facts, seed.hook, ...(seed.points || []), seed.condition, seed.merit, seed.demerit, seed.fit].filter(Boolean).join(' '));
   for (const n of ['1', '2', '3', '30', '45']) allowed.add(n); // 「3つ」「1か所」等の一般的な数
   const used = numbers(
     [script.hook, ...script.points, script.condition, script.title, ...script.cards.flatMap((c) => [c.title, ...c.items]), ...script.manga.flatMap((m) => m.lines.map((l) => l.text))].join(' '),
