@@ -78,5 +78,15 @@
     "id": "fl-shougaku-genka",
     "date": "2026-12-15",
     "provider": "gemini"
+  },
+  {
+    "id": "ikukyu-kyufu",
+    "date": "2026-12-16",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-invoice-3wari",
+    "date": "2026-12-16",
+    "provider": "gemini"
   }
 ]
