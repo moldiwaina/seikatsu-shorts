@@ -88,5 +88,15 @@
     "id": "fl-invoice-3wari",
     "date": "2026-12-16",
     "provider": "gemini"
+  },
+  {
+    "id": "koukou-shugaku",
+    "date": "2026-12-17",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-kiso-koujo",
+    "date": "2026-12-17",
+    "provider": "gemini"
   }
 ]
