@@ -98,5 +98,15 @@
     "id": "fl-kiso-koujo",
     "date": "2026-12-17",
     "provider": "gemini"
+  },
+  {
+    "id": "seikatsu-fukushi-shikin",
+    "date": "2026-12-18",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-furusato-cap",
+    "date": "2026-12-18",
+    "provider": "gemini"
   }
 ]
