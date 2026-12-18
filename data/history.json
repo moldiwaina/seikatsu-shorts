@@ -108,5 +108,15 @@
     "id": "fl-furusato-cap",
     "date": "2026-12-18",
     "provider": "gemini"
+  },
+  {
+    "id": "kougaku-ryouyou",
+    "date": "2026-12-19",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-freelance-law",
+    "date": "2026-12-19",
+    "provider": "gemini"
   }
 ]
