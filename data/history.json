@@ -118,5 +118,15 @@
     "id": "fl-freelance-law",
     "date": "2026-12-19",
     "provider": "gemini"
+  },
+  {
+    "id": "shussan-ichijikin",
+    "date": "2026-12-20",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-trouble110",
+    "date": "2026-12-20",
+    "provider": "gemini"
   }
 ]
