@@ -138,5 +138,15 @@
     "id": "fl-fuka-nenkin",
     "date": "2026-12-21",
     "provider": "gemini"
+  },
+  {
+    "id": "jukyo-kakuho",
+    "date": "2026-12-22",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-nenkin-zennou",
+    "date": "2026-12-22",
+    "provider": "gemini"
   }
 ]
