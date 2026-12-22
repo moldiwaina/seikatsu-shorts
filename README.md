@@ -39,7 +39,7 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(BGM / 
 | `pipeline/render.mjs` | 1回のバンドルで動画と静止画をまとめて書き出し |
 | `src/Short.tsx` / `Cards.tsx` / `Kamishibai.tsx` / `Manga.tsx` | 各形式のテンプレート |
 | `src/Mascot.tsx` | オリジナルキャラ（表情5種: normal/happy/surprised/worried/thinking） |
-| `.github/workflows/generate.yml` | 毎朝6時(JST)に1本生成 |
+| `.github/workflows/generate.yml` | 毎朝8時(JST)に生活防衛・フリーランスの各1本を生成 |
 | `.github/workflows/pages.yml` | まとめページを GitHub Pages に公開 |
 
 ## ローカルで使う
@@ -64,13 +64,13 @@ npm run site                                              # まとめページ�
 - [x] seeds.json 15件を公式HPと照合（12件OK・修正反映済み。高額療養費の2026年8月「年間上限」新設、就学支援金の2026年度所得制限撤廃、URL移転3件など）
 - [x] GitHub リポジトリ作成・push → https://github.com/moldiwaina/seikatsu-shorts （公開リポジトリ＝Actions無料）
 - [x] GitHub Pages 公開 → https://moldiwaina.github.io/seikatsu-shorts/
-- [x] Actions で VOICEVOX 音声付き生成を実行・成功（児童手当、28秒、2.3MB）。毎朝6時の自動実行も有効
+- [x] Actions で VOICEVOX 音声付き生成を実行・成功（児童手当、28秒、2.3MB）。毎朝の自動実行も有効（2026-12-22に6時→8時へ変更）
 - [x] 画像（複数枚）・紙芝居・4コマ漫画を追加。Actions で4形式の同時生成を確認（高額療養費、74秒）
 - [ ] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）は国税庁HPが停止中（2026-12-09〜）で未照合。
       `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
 ### フリーランス向けシリーズ（自分用の通知）
-毎朝6時、生活防衛シリーズとは別に「フリーランスの節税・公的制度」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
+毎朝8時、生活防衛シリーズとは別に「フリーランスの節税・公的制度」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
 - 題材: `data/freelance.json`（12件。青色申告75万円・小規模企業共済・経営セーフティ共済・iDeCo 7.5万円・少額減価償却40万円・インボイス3割特例・基礎控除・ふるさと納税上限・フリーランス法・トラブル110番・付加年金・国民年金前納）。財務省・中小機構・厚労省・年金機構の公式ページで 2026-12-11 に照合済み
 - 手動実行: Actions → generate-short → series に `freelance`（両方なら `both`）
 - ローカル: `node pipeline/run.mjs --series=freelance`

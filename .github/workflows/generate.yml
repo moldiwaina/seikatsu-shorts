@@ -2,7 +2,7 @@ name: generate-short
 
 on:
   schedule:
-    - cron: '0 21 * * *' # 毎朝 6:00 JST
+    - cron: '0 23 * * *' # 毎朝 8:00 JST（GitHubの混雑で数分〜数十分遅れることあり）
   workflow_dispatch:
     inputs:
       topic:

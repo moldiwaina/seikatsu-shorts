@@ -36,4 +36,4 @@ for (const name of NAMES) {
     console.log(`✗ ${name}: 登録に失敗 ${r.stderr.toString().trim()}`);
   }
 }
-console.log(ok ? '\n完了。次回の自動実行（毎朝6時）から使われます。' : '\n登録したキーはありません。.env を確認してください。');
+console.log(ok ? '\n完了。次回の自動実行（毎朝8時）から使われます。' : '\n登録したキーはありません。.env を確認してください。');
