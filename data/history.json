@@ -188,5 +188,15 @@
     "id": "fl-ideco-75",
     "date": "2026-12-26",
     "provider": "gemini"
+  },
+  {
+    "id": "kihon-teate",
+    "date": "2026-12-27",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-shougaku-genka",
+    "date": "2026-12-27",
+    "provider": "gemini"
   }
 ]
