@@ -30,7 +30,7 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(BGM / 
 | `data/seeds.json` | 個人向け公的制度15件（公式情報・公式URL・手書き台本） |
 | `pipeline/collect.mjs` | Jグランツ公開API（無料・認証不要）から受付中の補助金を収集 → `data/jgrants.json` |
 | `pipeline/llm.mjs` | 台本生成。Gemini → OpenAI → テンプレの順にフォールバック。数字の事実チェック付き |
-| `pipeline/bgm.mjs` | オリジナルBGMをコードで合成（96BPM・約20秒ループ。著作権は自分のもの） |
+| `pipeline/bgm.mjs` | BGMをAIが書いたコードで合成（96BPM・約20秒ループ。素材サイトの音源は不使用） |
 | `pipeline/tts.mjs` | 声なし時は字幕を読み切れる尺を計算。`AUDIO_MODE=voice` 時は VOICEVOX で音声合成 |
 | `pipeline/run.mjs` | 1本生成のオーケストレーター（題材ローテーション・履歴管理） |
 | `pipeline/notify.mjs` | Discord Webhook に動画を添付して通知 |
