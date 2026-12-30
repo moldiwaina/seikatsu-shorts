@@ -2,34 +2,39 @@
 // 使い方: node pipeline/run.mjs [--topic=<seed id>] [--source=seeds|jgrants] [--only=video,cards,kamishibai,manga] [--no-render] [--no-notify]
 import fs from 'node:fs';
 import path from 'node:path';
-import { p, readJson, writeJson, loadEnv, today, DISCLAIMER, SERIES, SERIES_ID, SERIES_CONFIG } from './lib.mjs';
+import { p, readJson, writeJson, loadEnv, today, disclaimerOf, lookOf, SERIES, SERIES_ID, SERIES_CONFIG } from './lib.mjs';
 import { generateScript, buildSegments } from './llm.mjs';
 import { synthesizeAll, speakerCredit, readingDuration } from './tts.mjs';
 import { ensureBgm } from './bgm.mjs';
 import { notifyDiscord } from './notify.mjs';
 import { buildCards, buildSlides, buildManga } from './formats.mjs';
 import { renderAll } from './render.mjs';
+import { pickFreelance } from './select.mjs';
 
 loadEnv();
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
 
-// --- 題材選定: 一番長く使っていない題材を選ぶ ---
+// --- 題材選定: 一番長く使っていない題材を選ぶ（フリーランス版は select.mjs の選び方）---
 const historyFile = p('data/history.json');
 const history = readJson(historyFile, []);
 const source = args.source || process.env.TOPIC_SOURCE || 'seeds';
 // seeds は公式HPで照合済み(verified)のものだけ自動選択。未照合は --topic 指定時のみ使える
 const pool = (source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : readJson(p(SERIES_CONFIG[SERIES_ID].seeds), [])).filter(
-  (s) => source === 'jgrants' || s.verified || args.topic,
+  (s) => source === 'jgrants' || s.verified || s.tip || args.topic,
 );
 if (!pool.length) throw new Error(`題材がありません (${source})`);
 const lastUsed = (id) => history.filter((h) => h.id === id).map((h) => h.date).sort().at(-1) || '';
-const seed = args.topic ? pool.find((s) => s.id === args.topic) : [...pool].sort((a, b) => lastUsed(a.id).localeCompare(lastUsed(b.id)))[0];
+const freelance = SERIES_ID === 'freelance' && source === 'seeds';
+const seed = args.topic ? pool.find((s) => s.id === args.topic) : freelance ? pickFreelance(pool, history, today()) : [...pool].sort((a, b) => lastUsed(a.id).localeCompare(lastUsed(b.id)))[0];
 if (!seed) throw new Error(`題材が見つかりません: ${args.topic}`);
 console.log(`📌 [${SERIES}] 題材: ${seed.name} (${seed.id})`);
 
 // --- 台本 ---
 const providers = source === 'jgrants' ? ['gemini', 'openai'] : undefined; // Jグランツはテンプレ台本がないためLLM必須
-const { script, provider, log } = await generateScript(seed, { providers });
+// 2周目からは前回の見出しと要点を渡し、違う切り口で書かせる（記録が無い古い回は、題材データの文を前回とみなす）
+const before = freelance ? history.findLast((h) => h.id === seed.id) : null;
+const previous = before ? { hook: before.hook || seed.hook, points: before.points || seed.points } : null;
+const { script, provider, log } = await generateScript(seed, { providers, previous });
 log.forEach((l) => console.warn('  ' + l));
 console.log(`📝 台本: ${provider}`);
 
@@ -55,14 +60,15 @@ const props = {
   topic: seed.name,
   category: seed.category,
   sourceName: seed.sourceName,
-  disclaimer: DISCLAIMER,
+  disclaimer: disclaimerOf(seed),
+  ...lookOf(seed),
   credit: voiced ? await speakerCredit() : '',
   segments,
   bgm,
 };
 writeJson(path.join(outDir, 'props.json'), props);
 
-const meta = { topic: seed.name, id: seed.id, url: seed.url, provider, memo: seed.merit ? { merit: seed.merit, demerit: seed.demerit, fit: seed.fit, taxNote: seed.taxNote } : null, voiced, audio: voiced ? 'voice' : bgm ? 'bgm' : 'silent', ...script };
+const meta = { topic: seed.name, id: seed.id, url: seed.url, ...(seed.refs && { refs: seed.refs }), ...(seed.tip && { tip: true }), provider, memo: seed.merit ? { merit: seed.merit, demerit: seed.demerit, fit: seed.fit, taxNote: seed.taxNote } : null, voiced, audio: voiced ? 'voice' : bgm ? 'bgm' : 'silent', ...script };
 if (voiced && !meta.description.includes('VOICEVOX')) meta.description += `\n${props.credit}`;
 writeJson(path.join(outDir, 'meta.json'), meta);
 fs.writeFileSync(path.join(outDir, 'post.txt'), `${meta.title} #Shorts\n\n${meta.description}\n\n${meta.hashtags.join(' ')}\n`);
@@ -92,6 +98,6 @@ if (!args['no-notify']) {
   }
 }
 
-history.push({ id: seed.id, date: today(), provider });
+history.push({ id: seed.id, date: today(), provider, ...(freelance && { hook: script.hook, points: script.points }) });
 writeJson(historyFile, history);
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `slug=${slug}\n`);

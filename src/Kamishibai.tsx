@@ -20,7 +20,7 @@ export const Slide: React.FC<SlideProps> = (p) => {
       {/* 木枠の中の紙 */}
       <div style={{ flex: 1, background: C.paper, borderRadius: 18, boxShadow: 'inset 0 0 0 6px #a16207', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 36px', fontSize: 34, fontWeight: 900, color: '#78350f' }}>
-          <div>紙芝居「{p.topic}」</div>
+          <div>{p.category === '豆知識' ? '豆知識の' : ''}紙芝居「{p.topic}」</div>
           <div>{p.page}/{p.total}</div>
         </div>
         {/* 絵の部分 */}

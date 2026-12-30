@@ -1,7 +1,7 @@
 // 画像投稿（Instagram/Threads/Xのカルーセル）1080x1350
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { C, CheckIcon, Emph, fontFamily } from './theme';
+import { C, CheckIcon, CrossIcon, Emph, NoteIcon, fontFamily } from './theme';
 import { Mascot } from './Mascot';
 import { Footer } from './Footer';
 import type { CardProps } from './types';
@@ -22,16 +22,27 @@ const Header: React.FC<CardProps> = (p) => (
   </div>
 );
 
-const Items: React.FC<{ items: string[]; size: number }> = ({ items, size }) => (
+// 「対象外」にチェック印が付くと誤解しやすいので印を分ける。対象と対象外が混ざる文は「!」
+const markOf = (t: string) => {
+  const s = t.replace(/[【】]/g, '').replace(/。$/, '');
+  if (!/対象外|対象にならない|(経費|所得)に(は|も)?ならない|含まない[：:]|認められない/.test(s)) return CheckIcon;
+  const rest = s.replace(/対象外|対象にならない/g, '');
+  return s.includes('。') || /場合|こと(も|が)|おそれ|対象|できる|経費になる/.test(rest) ? NoteIcon : CrossIcon;
+};
+
+const Items: React.FC<{ items: string[]; size: number; splitMarks?: boolean }> = ({ items, size, splitMarks }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: size * 0.7 }}>
-    {items.map((t, i) => (
+    {items.map((t, i) => {
+      const Mark = splitMarks ? markOf(t) : CheckIcon;
+      return (
       <div key={i} style={{ display: 'flex', gap: 24, alignItems: 'flex-start', background: C.card, borderRadius: 24, padding: '28px 30px' }}>
-        <CheckIcon size={size * 1.1} />
+        <Mark size={size * 1.1} />
         <div style={{ fontSize: size, fontWeight: 900, lineHeight: 1.45 }}>
           <Emph text={t} size={size} />
         </div>
       </div>
-    ))}
+      );
+    })}
   </div>
 );
 
@@ -41,7 +52,7 @@ export const Card: React.FC<CardProps> = (p) => {
       <Bg>
         <Header {...p} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ background: C.danger, fontSize: 52, fontWeight: 900, padding: '8px 34px', borderRadius: 14, transform: 'rotate(-3deg)', marginBottom: 44 }}>知らなきゃ損！</div>
+          <div style={{ background: C.danger, fontSize: 52, fontWeight: 900, padding: '8px 34px', borderRadius: 14, transform: 'rotate(-3deg)', marginBottom: 44 }}>{p.badge ?? '知らなきゃ損！'}</div>
           <div style={{ fontSize: 88, fontWeight: 900, lineHeight: 1.4 }}>
             <Emph text={p.hook} size={88} />
           </div>
@@ -63,7 +74,7 @@ export const Card: React.FC<CardProps> = (p) => {
       </div>
       {p.mode === 'single' && <div style={{ marginTop: 16, fontSize: 44, fontWeight: 900, color: C.accent }}>{p.topic}</div>}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <Items items={p.items} size={size} />
+        <Items items={p.items} size={size} splitMarks={p.splitMarks} />
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20 }}>
         <Mascot who="host" face={p.page === p.total ? 'happy' : 'normal'} size={150} />

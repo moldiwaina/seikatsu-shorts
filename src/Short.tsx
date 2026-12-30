@@ -21,14 +21,14 @@ const Pop: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children
   );
 };
 
-const HookScene: React.FC<{ seg: Segment; topic: string }> = ({ seg, topic }) => {
+const HookScene: React.FC<{ seg: Segment; topic: string; badge: string }> = ({ seg, topic, badge }) => {
   const frame = useCurrentFrame();
   const shake = frame < 10 ? Math.sin(frame * 2.5) * (10 - frame) : 0;
   return (
     <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', padding: 70 }}>
       <Pop>
         <div style={{ background: C.danger, color: 'white', fontSize: 58, fontWeight: 900, padding: '10px 36px', borderRadius: 16, marginBottom: 50, transform: `rotate(-3deg) translateX(${shake}px)`, display: 'inline-block' }}>
-          知らなきゃ損！
+          {badge}
         </div>
       </Pop>
       <Pop delay={4}>
@@ -122,9 +122,9 @@ export const Short: React.FC<ShortProps> = (props) => {
           <Sequence key={i} from={from} durationInFrames={dur} layout="none">
             {seg.audio ? <Audio src={staticFile(seg.audio)} /> : null}
             <AbsoluteFill>
-              {seg.kind === 'hook' && <HookScene seg={seg} topic={props.topic} />}
+              {seg.kind === 'hook' && <HookScene seg={seg} topic={props.topic} badge={props.badge ?? '知らなきゃ損！'} />}
               {seg.kind === 'point' && <PointsScene points={points} active={pointIdx(seg)} />}
-              {seg.kind === 'condition' && <TextScene seg={seg} label="条件・手続き" color="#38bdf8" />}
+              {seg.kind === 'condition' && <TextScene seg={seg} label={props.noteLabel ?? '条件・手続き'} color="#38bdf8" />}
               {seg.kind === 'cta' && <TextScene seg={seg} label="あとで見返す用に保存" color={C.accent} />}
             </AbsoluteFill>
           </Sequence>
@@ -134,7 +134,7 @@ export const Short: React.FC<ShortProps> = (props) => {
       {/* フッター: 免責・出典・クレジット（常時表示） */}
       <div style={{ position: 'absolute', bottom: 260, left: 60, right: 60, textAlign: 'center', color: C.sub, fontSize: 30, fontWeight: 700, lineHeight: 1.6 }}>
         <div>※{props.disclaimer}</div>
-        <div>出典: {props.sourceName}{props.credit ? `　|　${props.credit}` : ''}</div>
+        <div>{[props.sourceName && `出典: ${props.sourceName}`, props.credit].filter(Boolean).join('　|　')}</div>
       </div>
     </AbsoluteFill>
   );

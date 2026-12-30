@@ -33,6 +33,7 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(BGM / 
 | `pipeline/bgm.mjs` | BGMをAIが書いたコードで合成（96BPM・約20秒ループ。素材サイトの音源は不使用） |
 | `pipeline/tts.mjs` | 声なし時は字幕を読み切れる尺を計算。`AUDIO_MODE=voice` 時は VOICEVOX で音声合成 |
 | `pipeline/run.mjs` | 1本生成のオーケストレーター（題材ローテーション・履歴管理） |
+| `pipeline/select.mjs` | フリーランス版の題材選び（公的制度のシリーズは `run.mjs` の従来の選び方） |
 | `pipeline/notify.mjs` | Discord Webhook に動画を添付して通知 |
 | `pipeline/site.mjs` | GitHub Pages 用まとめページ（アフィリエイト枠付き）を生成 |
 | `pipeline/formats.mjs` | 台本 → 画像/紙芝居/漫画の描画データ |
@@ -70,8 +71,14 @@ npm run site                                              # まとめページ�
       `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
 
 ### フリーランス向けシリーズ（自分用の通知）
-毎朝8時、生活防衛シリーズとは別に「フリーランスの節税・公的制度」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
-- 題材: `data/freelance.json`（12件。青色申告75万円・小規模企業共済・経営セーフティ共済・iDeCo 7.5万円・少額減価償却40万円・インボイス3割特例・基礎控除・ふるさと納税上限・フリーランス法・トラブル110番・付加年金・国民年金前納）。財務省・中小機構・厚労省・年金機構の公式ページで 2026-12-11 に照合済み
+毎朝8時、生活防衛シリーズとは別に「フリーランスのお金と仕事の知恵」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
+- 題材: `data/freelance.json`（100件 = 税金・制度・健康など76件 + 仕事の豆知識24件）。豆知識以外は公式ページと照合済み（`verified` が照合日）
+- 選び方（`pipeline/select.mjs`）: まだ出していないもの → 時期が合うもの → 前回から日がたったもの。同じ分野は2日続けない。豆知識は4日に1回。90日以内に出したものは後回し
+- 題材の印: `tip`＝豆知識（公式のURL・「知らなきゃ損」を出さない） / `plain`＝損得の話ではない（「知らなきゃ損」を出さない） / `months`＝時期の月（空ならいつでも） / `tone`＝注意書きの種類 / `refs`＝追加で照合した公式ページ
+- 2周目からは、前回の見出しと要点（`data/history.json` に記録）を AI に渡し、違う切り口で書かせる
+- 税制は毎年変わるので、年に1回（4月ごろ）と、期限のある題材の期限前に照合し直す
+- テスト: `npm test`（AI も Discord も使わない）。90日分の試算は `node test/freelance.test.mjs --print 2027-01-10`
+- 仕様と決定の履歴: `SPEC.md`
 - 手動実行: Actions → generate-short → series に `freelance`（両方なら `both`）
 - ローカル: `node pipeline/run.mjs --series=freelance`
 - 通知先: Secrets の `DISCORD_WEBHOOK_URL_FREELANCE`（未設定なら通知だけスキップ）

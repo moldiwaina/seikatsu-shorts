@@ -50,3 +50,17 @@ export const CheckIcon: React.FC<{ size: number; color?: string }> = ({ size, co
     <path d="M6.5 12.5l3.5 3.5 7.5-8" stroke={C.ink} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+export const CrossIcon: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+    <circle cx="12" cy="12" r="12" fill={C.danger} />
+    <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" />
+  </svg>
+);
+
+export const NoteIcon: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+    <circle cx="12" cy="12" r="12" fill={C.sky} />
+    <path d="M12 6v7.5M12 17.6v.1" stroke={C.ink} strokeWidth="3" fill="none" strokeLinecap="round" />
+  </svg>
+);

@@ -48,8 +48,9 @@ export async function notifyDiscord({ files, meta, runUrl }) {
     '```' + meta.title + ' #Shorts```',
     '**説明欄・キャプション**',
     '```' + meta.description + '\n\n' + meta.hashtags.join(' ') + '```',
-    '✅ 投稿前チェック: ①数字・条件を公式HPで確認 ②AI生成ラベルON ③固定コメント/プロフにまとめページURL',
-    `公式: <${meta.url}>`,
+    `✅ 投稿前チェック: ${meta.tip ? '①言い過ぎがないか確認（公的な情報ではない豆知識）' : '①数字・条件を公式HPで確認'} ②AI生成ラベルON ③固定コメント/プロフにまとめページURL`,
+    ...(meta.tip ? [] : [`公式: <${meta.url}>`]),
+    ...(meta.refs || []).map((u) => `公式: <${u}>`),
   ];
   const v = files.video && fs.existsSync(files.video) ? files.video : null;
   if (v && fs.statSync(v).size > LIMIT) head.push(`動画は添付上限超のためこちらから: ${runUrl || '(ローカル実行)'}`);

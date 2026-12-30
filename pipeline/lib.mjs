@@ -14,7 +14,7 @@ export const SERIES_CONFIG = {
     disclaimer: '最新の申請要件は各自治体・省庁の公式HPをご確認ください',
   },
   freelance: {
-    title: 'フリーランスの節税・公的制度',
+    title: 'フリーランスのお金と仕事の知恵',
     seeds: 'data/freelance.json',
     webhookEnv: 'DISCORD_WEBHOOK_URL_FREELANCE',
     disclaimer: '最新の要件は国税庁・各省庁の公式HPで確認し、個別の判断は税理士・税務署へ',
@@ -25,6 +25,21 @@ export const SERIES_ID = argSeries || process.env.SERIES_ID || 'main';
 if (!SERIES_CONFIG[SERIES_ID]) throw new Error(`不明なシリーズ: ${SERIES_ID}（${Object.keys(SERIES_CONFIG).join(' / ')}）`);
 export const SERIES = SERIES_CONFIG[SERIES_ID].title;
 export const DISCLAIMER = SERIES_CONFIG[SERIES_ID].disclaimer;
+
+// 題材ごとの表示の違い（印の無い題材＝公的制度のシリーズは従来どおり）
+//   tip: 豆知識 / plain: 損得の話ではないので「知らなきゃ損」を出さない / tone: general=税金以外の制度, health=健康
+const TONE_DISCLAIMER = {
+  general: '最新の要件は、出典の公式HPで確認してください',
+  health: '一般的な目安です。体調が気になるときは医師に相談してください',
+};
+export const TIP_NOTE = '公的な情報ではなく、仕事の工夫の一例です';
+export const disclaimerOf = (seed) => (seed.tip ? TIP_NOTE : TONE_DISCLAIMER[seed.tone] || DISCLAIMER);
+export const noLoss = (seed) => !!(seed.tip || seed.plain); // 「知らなきゃ損」を出さない題材
+// 画面の部品に渡す表示の指定。何も無いときは部品側の既定（従来の表示）になる
+export const lookOf = (seed) => ({
+  ...(noLoss(seed) && { badge: seed.tip ? '豆知識' : '知っておこう', noteLabel: '気をつけること' }),
+  ...(SERIES_ID === 'freelance' && { splitMarks: true }),
+});
 
 // .env を（あれば）読み込む。依存パッケージなし。
 export function loadEnv() {

@@ -16,6 +16,8 @@ export type ShortProps = {
   disclaimer: string;
   credit: string; // 例: VOICEVOX:ずんだもん
   segments: Segment[];
+  badge?: string;
+  noteLabel?: string;
   bgm?: string | null; // public/ からの相対パス（声なしのとき）
 };
 
@@ -23,8 +25,11 @@ export type Common = {
   series: string;
   topic: string;
   category: string;
-  sourceName: string;
+  sourceName: string; // 空なら出典の行を出さない（豆知識）
   disclaimer: string;
+  badge?: string; // 既定は「知らなきゃ損！」
+  noteLabel?: string; // 既定は「条件・手続き」
+  splitMarks?: boolean; // 「対象外」の項目を ✕ にする（既定は全部チェック）
 };
 
 // 画像投稿（カルーセル）1枚ぶん
