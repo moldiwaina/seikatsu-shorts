@@ -18,6 +18,7 @@ export type ShortProps = {
   segments: Segment[];
   badge?: string;
   noteLabel?: string;
+  marks?: string[];
   bgm?: string | null; // public/ からの相対パス（声なしのとき）
 };
 
@@ -29,6 +30,7 @@ export type Common = {
   disclaimer: string;
   badge?: string; // 既定は「知らなきゃ損！」
   noteLabel?: string; // 既定は「条件・手続き」
+  marks?: string[]; // 新着の印（新着・◯月◯日時点・予定）
   splitMarks?: boolean; // 「対象外」の項目を ✕ にする（既定は全部チェック）
 };
 

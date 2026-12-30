@@ -1,0 +1,11 @@
+[
+  { "id": "mhlw", "name": "厚生労働省", "list": "https://www.mhlw.go.jp/stf/news.rdf", "type": "rss", "hosts": ["www.mhlw.go.jp"], "body": true, "terms": "https://www.mhlw.go.jp/chosakuken/index.html" },
+  { "id": "digital", "name": "デジタル庁", "list": "https://www.digital.go.jp/rss/news.xml", "type": "rss", "hosts": ["www.digital.go.jp"], "body": true, "terms": "https://www.digital.go.jp/copyright-policy" },
+  { "id": "caa", "name": "消費者庁", "list": "https://www.caa.go.jp/news.rss", "type": "rss", "hosts": ["www.caa.go.jp"], "body": true, "terms": "https://www.caa.go.jp/terms_of_use/" },
+  { "id": "nta", "name": "国税庁", "list": "https://www.nta.go.jp/information/news/index.htm", "type": "nta", "hosts": ["www.nta.go.jp"], "body": true, "terms": "https://www.nta.go.jp/chuijiko/copy.htm" },
+  { "id": "nenkin", "name": "日本年金機構", "list": "https://www.nenkin.go.jp/", "type": "nenkin", "hosts": ["www.nenkin.go.jp"], "body": true, "terms": "https://www.nenkin.go.jp/info/aboutweb/aboutsite.html" },
+  { "id": "cfa", "name": "こども家庭庁", "list": "https://www.cfa.go.jp/news", "type": "cfa", "hosts": ["www.cfa.go.jp"], "body": true, "terms": "https://www.cfa.go.jp/copyright-policy" },
+  { "id": "shienkin", "name": "内閣府", "list": "https://futankeigen-shienkin.go.jp/news.html", "type": "shienkin", "hosts": ["futankeigen-shienkin.go.jp"], "body": true, "terms": "https://www.cao.go.jp/notice/rule.html" },
+  { "id": "egov", "name": "e-Gov パブリックコメント", "list": "https://public-comment.e-gov.go.jp/rss/pcm_list.xml", "type": "rss", "hosts": ["public-comment.e-gov.go.jp"], "body": false, "terms": "https://www.e-gov.go.jp/terms", "note": "決まる前の案なので、予告の手がかりだけに使う" },
+  { "id": "mirasapo", "name": "ミラサポplus", "list": "https://mirasapo-plus.go.jp/feed/", "type": "rss", "hosts": ["mirasapo-plus.go.jp"], "body": false, "terms": null, "note": "利用条件を確かめられなかったので、見出しとリンクを候補探しに使うだけ" }
+]

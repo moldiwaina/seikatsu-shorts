@@ -10,6 +10,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type { Segment, ShortProps } from './types';
+import { Marks } from './Footer';
 import { C, Emph, fontFamily } from './theme';
 
 const Pop: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
@@ -114,6 +115,7 @@ export const Short: React.FC<ShortProps> = (props) => {
           {props.topic}
           <span style={{ fontSize: 36, marginLeft: 16, color: C.accent, border: `3px solid ${C.accent}`, borderRadius: 12, padding: '2px 14px', verticalAlign: 'middle' }}>{props.category}</span>
         </div>
+        {props.marks && <div style={{ marginTop: 16 }}><Marks marks={props.marks} size={34} center /></div>}
       </div>
 
       {/* 本編（上下はSNSのUIで隠れるので中央寄せ） */}

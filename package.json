@@ -10,6 +10,10 @@
     "site": "node pipeline/site.mjs",
     "typecheck": "tsc",
     "test": "node --test test/*.test.mjs",
+    "news:collect": "node pipeline/news-collect.mjs",
+    "news:read": "node pipeline/news-read.mjs",
+    "news:add": "node pipeline/news-add.mjs",
+    "news:publish": "node pipeline/news-publish.mjs",
     "secrets": "node pipeline/push-secrets.mjs"
   },
   "keywords": [],

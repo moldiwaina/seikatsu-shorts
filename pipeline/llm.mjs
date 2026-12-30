@@ -1,6 +1,6 @@
 // 台本生成: Gemini（主系・無料枠）→ OpenAI gpt-4o-mini（予備）→ テンプレート（APIキー不要）
 // どのLLMの出力も「数字の事実チェック」を通らなければ破棄して次へフォールバックする。
-import { SERIES, SERIES_ID, TIP_NOTE, disclaimerOf, noLoss, toSpeech } from './lib.mjs';
+import { SERIES, SERIES_ID, TIP_NOTE, asOfLabel, disclaimerOf, newsNote, noLoss, seriesOf, toSpeech } from './lib.mjs';
 
 const FACES = ['normal', 'happy', 'surprised', 'worried', 'thinking'];
 const SPEECH_MIN = 130; // 読み上げ文字数の下限（約25秒）
@@ -71,19 +71,27 @@ ${againNote(previous)}
 ${FORMAT}`;
 }
 
-// フリーランス版だけに足すルール（公的制度のシリーズの指示文は変えない）
-function freelanceRules(seed) {
-  if (SERIES_ID !== 'freelance') return '';
+// 題材の印ごとに足すルール
+function extraRules(seed) {
   return `
 # このシリーズの追加ルール
+- 税金の前払いや後払いになるだけのものを「得」「安くなる」と書かない。
 - 一般的な説明にとどめる。「あなたの場合は経費になります」のように、個別の判断を断定しない。
 - 1つの箇条書きに「対象」と「対象外」を混ぜない。対象でないものは、文の終わりを「対象外」にする。
 ${noLoss(seed) ? '- 損得であおる題材ではない。「知らなきゃ損」「知らないと損」「損する」という言葉を、どこにも書かない。hook は不安をあおらず、落ち着いて役立つ文にする。\n' : ''}${seed.tone === 'health' ? '- 健康の題材。「治る」「予防できる」「効果がある」など、効果や治療をうたわない。目安として紹介する。\n' : ''}`;
 }
 
+function newsRules(seed) {
+  if (!seed.news) return '';
+  return `
+# 新着の題材のルール
+- ${asOfLabel(seed)}の情報として書く。「速報」「緊急」であおらない。
+${seed.tentative ? `- まだ正式に決まっていない内容を含む（${seed.tentative}）。「決定」「確定」と書かない。金額や基準を書くカードでは、title か items のどれかに「${seed.tentative}」と入れる。description にも「${seed.tentative}」と書く。\n` : ''}`;
+}
+
 function buildPrompt(seed, previous) {
   if (seed.tip) return buildTipPrompt(seed, previous);
-  return `あなたは「${SERIES}」というYouTubeショート/TikTokの台本作家です。
+  return `あなたは「${seriesOf(seed)}」というYouTubeショート/TikTokの台本作家です。
 以下の【公式情報】だけを根拠に、30〜45秒の縦型ショート動画の台本と、同じ内容の画像投稿・4コマ漫画の原稿をJSONで作ってください。
 
 # 厳守ルール
@@ -112,7 +120,7 @@ ${seed.merit ? `
 - 向いている人: ${seed.fit}
 →「経費になる」「控除になる」だけで終わらせない。払ったお金が戻るのか・掛け捨てか・後で課税されるのか、何がどれだけ得かを視聴者が判断できるように書く。
 → points の少なくとも1つは「実際に得すること」、condition は「デメリット」か「向いていない人」にする。cards・manga にも損得とデメリットを入れる。
-` : ''}${freelanceRules(seed)}${againNote(previous)}
+` : ''}${extraRules(seed)}${newsRules(seed)}${againNote(previous)}
 ${FORMAT}`;
 }
 
@@ -189,7 +197,7 @@ function template(seed) {
       ],
     });
   const plain = noLoss(seed);
-  const tags = plain ? ['#フリーランス', '#個人事業主', `#${seed.category.replace(/・/g, '')}`, name, '#働き方'] : ['#知らなきゃ損', '#公的制度', `#${seed.category}`, `#${seed.name.replace(/[（）()・\s]/g, '')}`, '#生活防衛'];
+  const tags = plain && SERIES_ID === 'main' ? ['#公的制度', '#くらし', `#${seed.category.replace(/・/g, '')}`, name, '#知っておきたい'] : plain ? ['#フリーランス', '#個人事業主', `#${seed.category.replace(/・/g, '')}`, name, '#働き方'] : ['#知らなきゃ損', '#公的制度', `#${seed.category}`, `#${seed.name.replace(/[（）()・\s]/g, '')}`, '#生活防衛'];
   return JSON.stringify({
     hook: seed.hook || `知らないと損！${seed.name}`,
     points: seed.points,
@@ -212,7 +220,7 @@ function template(seed) {
 }
 
 // 全角数字→半角、カンマ除去、漢数字の万/千を簡易展開して数値を抽出
-function numbers(text) {
+export function numbers(text) {
   const t = text
     .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
     .replace(/(\d),(?=\d{3})/g, '$1')
@@ -267,6 +275,16 @@ export function validate(script, seed) {
     const all = [script.hook, ...script.points, script.condition, script.cta, script.title, script.description, ...script.cards.flatMap((c) => [c.title, ...c.items]), ...script.manga.flatMap((m) => m.lines.map((l) => l.text))].map(toSpeech);
     const hit = all.find((t) => banned.test(t));
     if (hit) errs.push(`使わない言葉がある: ${hit}`);
+  }
+
+  // 新着: 時点と「予定／正式決定前」は、AI が書き忘れても投稿文に必ず入れる。未決定のものを決定と書いた原稿は捨てる
+  if (seed.news) {
+    if (seed.tentative) {
+      const all = [script.hook, ...script.points, script.condition, script.title, script.description, ...script.cards.flatMap((c) => [c.title, ...c.items]), ...script.manga.flatMap((m) => m.lines.map((l) => l.text))].map(toSpeech);
+      const hit = all.find((t) => /確定(?!申告)|(正式|本)?決定(し|済|しま|です|！)/.test(t));
+      if (hit) errs.push(`未決定の内容を決定と書いている: ${hit}`);
+    }
+    if (!script.description.includes(newsNote(seed))) script.description += `\n${newsNote(seed)}`;
   }
 
   const disclaimer = disclaimerOf(seed);

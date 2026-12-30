@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { C, CheckIcon, CrossIcon, Emph, NoteIcon, fontFamily } from './theme';
 import { Mascot } from './Mascot';
-import { Footer } from './Footer';
+import { Footer, Marks } from './Footer';
 import type { CardProps } from './types';
 
 const Bg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -13,6 +13,7 @@ const Bg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const Header: React.FC<CardProps> = (p) => (
+  <>
   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 34, fontWeight: 700, color: C.sub }}>
     <div>
       {p.series}
@@ -20,6 +21,8 @@ const Header: React.FC<CardProps> = (p) => (
     </div>
     {p.total > 1 && <div>{p.page}/{p.total}</div>}
   </div>
+  {p.marks && <div style={{ marginTop: 18 }}><Marks marks={p.marks} /></div>}
+  </>
 );
 
 // 「対象外」にチェック印が付くと誤解しやすいので印を分ける。対象と対象外が混ざる文は「!」

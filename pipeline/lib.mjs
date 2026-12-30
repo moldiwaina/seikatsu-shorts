@@ -34,12 +34,25 @@ const TONE_DISCLAIMER = {
 };
 export const TIP_NOTE = '公的な情報ではなく、仕事の工夫の一例です';
 export const disclaimerOf = (seed) => (seed.tip ? TIP_NOTE : TONE_DISCLAIMER[seed.tone] || DISCLAIMER);
+// 損得の話ではない題材では、シリーズ名の「知らなきゃ損する」も出さない
+const PLAIN_TITLE = { main: '知っておきたい公的制度' };
+export const seriesOf = (seed) => (noLoss(seed) && PLAIN_TITLE[SERIES_ID]) || SERIES;
 export const noLoss = (seed) => !!(seed.tip || seed.plain); // 「知らなきゃ損」を出さない題材
 // 画面の部品に渡す表示の指定。何も無いときは部品側の既定（従来の表示）になる
 export const lookOf = (seed) => ({
   ...(noLoss(seed) && { badge: seed.tip ? '豆知識' : '知っておこう', noteLabel: '気をつけること' }),
-  ...(SERIES_ID === 'freelance' && { splitMarks: true }),
+  splitMarks: true, // 「対象外」はチェックにしない
+  ...(seed.news && { marks: marksOf(seed) }),
 });
+
+// 新着の題材の印。画像・紙芝居・4コマ・動画のすべてに出す
+//   asOf: 公式ページと照合した日 / tentative: 正式に決まっていない内容を含むときだけ「予定」か「正式決定前」
+export const TENTATIVE = ['予定', '正式決定前'];
+export const asOfLabel = (seed) => `${Number(seed.asOf.slice(5, 7))}月${Number(seed.asOf.slice(8, 10))}日時点`;
+export const marksOf = (seed) => ['新着', asOfLabel(seed), ...(seed.tentative ? [seed.tentative] : [])];
+// 投稿文に必ず入れる一文
+export const newsNote = (seed) =>
+  `※${asOfLabel(seed)}の情報です。${seed.tentative === '予定' ? '予定の内容を含み、変わることがあります。' : seed.tentative ? '正式決定前の内容を含み、変わることがあります。' : ''}`;
 
 // .env を（あれば）読み込む。依存パッケージなし。
 export function loadEnv() {

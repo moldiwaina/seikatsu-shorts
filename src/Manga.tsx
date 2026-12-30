@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { C, Emph, fontFamily } from './theme';
 import { Mascot } from './Mascot';
-import { Footer } from './Footer';
+import { Footer, Marks } from './Footer';
 import type { MangaLine, MangaProps } from './types';
 
 const PANEL_BG = ['#fff1f2', '#fefce8', '#f0f9ff', '#f0fdf4'];
@@ -78,6 +78,7 @@ export const Manga: React.FC<MangaProps> = (p) => (
         {p.topic}
         <span style={{ fontSize: 32, marginLeft: 14, background: C.accent, borderRadius: 10, padding: '2px 14px', verticalAlign: 'middle' }}>{p.category}</span>
       </div>
+      <Marks marks={p.marks} size={28} center />
     </div>
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 22 }}>
       {p.panels.map((pn, i) => <Panel key={i} lines={pn.lines} idx={i} />)}

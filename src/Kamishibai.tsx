@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { C, Emph, fontFamily } from './theme';
 import { Mascot, type Face } from './Mascot';
-import { Footer } from './Footer';
+import { Footer, Marks } from './Footer';
 import type { SlideProps } from './types';
 
 const SCENE: Record<SlideProps['scene'], { bg: string; label: (n: number) => string; host: Face | null; guest: Face | null }> = {
@@ -28,6 +28,7 @@ export const Slide: React.FC<SlideProps> = (p) => {
           <div style={{ position: 'absolute', top: 30, left: 36, fontSize: 40, fontWeight: 900, background: '#78350f', color: C.paper, borderRadius: 999, padding: '6px 28px' }}>
             {s.label(p.pointNo)}
           </div>
+          <div style={{ position: 'absolute', top: 38, right: 30 }}><Marks marks={p.marks} size={28} /></div>
           <div style={{ position: 'absolute', top: 120, left: 50, right: 50, textAlign: 'center', fontSize: 66, fontWeight: 900, color: C.ink, lineHeight: 1.45 }}>
             <Emph text={p.text} size={66} dark />
           </div>

@@ -1,7 +1,7 @@
 // 1つの台本から各フォーマットの描画用propsを組み立てる
-import { SERIES, disclaimerOf, lookOf } from './lib.mjs';
+import { seriesOf, disclaimerOf, lookOf } from './lib.mjs';
 
-const common = (seed) => ({ series: SERIES, topic: seed.name, category: seed.category, sourceName: seed.sourceName, disclaimer: disclaimerOf(seed), ...lookOf(seed) });
+const common = (seed) => ({ series: seriesOf(seed), topic: seed.name, category: seed.category, sourceName: seed.sourceName, disclaimer: disclaimerOf(seed), ...lookOf(seed) });
 
 // 画像投稿: cards が1枚なら「まとめ1枚」、複数なら 表紙 + 各カード
 export function buildCards(script, seed) {

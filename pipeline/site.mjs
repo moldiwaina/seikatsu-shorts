@@ -20,7 +20,7 @@ const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta n
 <style>
 body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f8fafc;color:#0f172a;line-height:1.7}
 header{background:linear-gradient(160deg,#0f172a,#1e3a8a);color:#fff;padding:32px 20px}header h1{margin:0;font-size:1.5rem}
-main{max-width:760px;margin:auto;padding:16px}nav a{margin-right:12px;color:#1e3a8a}
+main{max-width:760px;margin:auto;padding:16px}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:#1e3a8a}
 .card{background:#fff;border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 4px #0001}
 .card h3{margin:0 0 6px}.tag{font-size:.75rem;background:#facc15;border-radius:6px;padding:1px 8px;margin-left:6px}
 mark{background:#fef08a}.aff{margin-top:10px;font-size:.9rem}.aff span{font-size:.7rem;border:1px solid #94a3b8;border-radius:4px;padding:0 4px;color:#64748b}

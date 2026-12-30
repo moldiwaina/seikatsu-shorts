@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 process.env.SERIES_ID = 'freelance';
 process.env.LLM_PROVIDERS = 'template';
 const { p, readJson, disclaimerOf, toSpeech } = await import('../pipeline/lib.mjs');
-const { pickFreelance } = await import('../pipeline/select.mjs');
+const { pickFixed } = await import('../pipeline/select.mjs');
 const { generateScript, validate, buildSegments } = await import('../pipeline/llm.mjs');
 const { buildCards, buildSlides, buildManga } = await import('../pipeline/formats.mjs');
 
@@ -16,7 +16,7 @@ function simulate(start, days, h = history) {
   const past = [...h];
   return Array.from({ length: days }, (_, i) => {
     const date = addDays(start, i);
-    const seed = pickFreelance(seeds, past, date);
+    const seed = pickFixed(seeds, past, date);
     past.push({ id: seed.id, date });
     return { date, seed };
   });

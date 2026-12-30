@@ -27,13 +27,16 @@ data/jgrants.json┴→ 台本(Gemini→OpenAI→テンプレ) → 音声(BGM / 
 
 | パス | 役割 |
 |---|---|
-| `data/seeds.json` | 個人向け公的制度15件（公式情報・公式URL・手書き台本） |
+| `data/seeds.json` | 個人向け公的制度92件（公式ページと照合済み。公式URL・照合日・手書き台本） |
 | `pipeline/collect.mjs` | Jグランツ公開API（無料・認証不要）から受付中の補助金を収集 → `data/jgrants.json` |
 | `pipeline/llm.mjs` | 台本生成。Gemini → OpenAI → テンプレの順にフォールバック。数字の事実チェック付き |
 | `pipeline/bgm.mjs` | BGMをAIが書いたコードで合成（96BPM・約20秒ループ。素材サイトの音源は不使用） |
 | `pipeline/tts.mjs` | 声なし時は字幕を読み切れる尺を計算。`AUDIO_MODE=voice` 時は VOICEVOX で音声合成 |
 | `pipeline/run.mjs` | 1本生成のオーケストレーター（題材ローテーション・履歴管理） |
-| `pipeline/select.mjs` | フリーランス版の題材選び（公的制度のシリーズは `run.mjs` の従来の選び方） |
+| `pipeline/select.mjs` | 題材選び（両シリーズ共通。新着 → 固定の題材） |
+| `data/news.json` / `data/sources.json` | 本人が選んだ新着の題材 / 見に行く公式サイトの一覧 |
+| `pipeline/news*.mjs` | 新着の取得・検査・追加・反映（下の「新着の題材」） |
+| `docs/news-task.md` | 週2回の予約タスクの指示書 |
 | `pipeline/notify.mjs` | Discord Webhook に動画を添付して通知 |
 | `pipeline/site.mjs` | GitHub Pages 用まとめページ（アフィリエイト枠付き）を生成 |
 | `pipeline/formats.mjs` | 台本 → 画像/紙芝居/漫画の描画データ |
@@ -67,8 +70,7 @@ npm run site                                              # まとめページ�
 - [x] GitHub Pages 公開 → https://moldiwaina.github.io/seikatsu-shorts/
 - [x] Actions で VOICEVOX 音声付き生成を実行・成功（児童手当、28秒、2.3MB）。毎朝の自動実行も有効（2026-12-22に6時→8時へ変更）
 - [x] 画像（複数枚）・紙芝居・4コマ漫画を追加。Actions で4形式の同時生成を確認（高額療養費、74秒）
-- [ ] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）は国税庁HPが停止中（2026-12-09〜）で未照合。
-      `"verified": null` のため自動生成の対象外。国税庁HP復旧後に Claude に「国税庁の3件を照合して」と頼めば完了します
+- [x] 国税庁の3件（医療費控除・セルフメディケーション税制・雑損控除）を照合し、自動生成の対象に追加（2026-12-30）
 
 ### フリーランス向けシリーズ（自分用の通知）
 毎朝8時、生活防衛シリーズとは別に「フリーランスのお金と仕事の知恵」を1本作り、**別の Discord チャンネル**に同じ形式（動画・画像・紙芝居・漫画）で届けます。
@@ -82,6 +84,18 @@ npm run site                                              # まとめページ�
 - 手動実行: Actions → generate-short → series に `freelance`（両方なら `both`）
 - ローカル: `node pipeline/run.mjs --series=freelance`
 - 通知先: Secrets の `DISCORD_WEBHOOK_URL_FREELANCE`（未設定なら通知だけスキップ）
+
+### 新着の題材（両シリーズ）
+週2回（月・木 19:00）、Mac の Claude アプリの予約タスクが公式の新着から候補を作り、会話の中で選んでもらいます。選んだものだけが翌朝以降に出ます。選ばなければ何も変わりません。**予約タスクはまだ有効にしていません。**
+```bash
+npm run news:collect                       # 公式の見出しを集める（題材は変わらない）
+npm run news:read -- <公式ページのURL>      # 決めた公式サイトのページを1つ読む
+npm run news:add -- --check                # 候補（work/news/candidates.json）の検査だけ
+npm run news:add -- --pick=<id>,<id>       # 選んだ候補だけを足す
+npm run news:publish                       # テストして main に反映（7:30〜10:00 は動かない）
+```
+- 新着を1件取り消す: `data/news.json` からその項目を消して反映する。全部止める: 中身を `[]` にする（固定の題材で続く）
+- 仕様と完成条件: `SPEC.md`
 
 ### あなたの作業（ここだけ残っています）
 - [x] ~~Gemini APIキー・Discord Webhook の登録~~（2026-12-10 完了。Gemini台本＋Discord通知を Actions で確認済み）
@@ -100,7 +114,7 @@ npm run site                                              # まとめページ�
    ```
 
 ### 任意
-- 題材を増やす: `data/seeds.json` に同じ形式で追記（`verified` に照合日を入れたものだけ自動選択されます）。Claudeに頼んでもOK
+- 題材を増やす: `data/seeds.json` に同じ形式で追記（`verified` に照合日を入れたものだけ自動選択されます。文字数の上限は `test/news.test.mjs`）。Claudeに頼んでもOK
 - 事業者向けシリーズ: Actions の Run workflow で `source=jgrants`（LLMキー必須。Jグランツは毎週月曜に自動更新）
 
 ### E. 運用・チューニング（4週目以降）
