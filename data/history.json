@@ -228,5 +228,21 @@
     "id": "fl-furusato-cap",
     "date": "2026-12-30",
     "provider": "gemini"
+  },
+  {
+    "id": "seimei-hoken",
+    "date": "2026-12-31",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-tip-sub-minaoshi",
+    "date": "2026-12-31",
+    "provider": "gemini",
+    "hook": "サブスクの引き落とし、そのままになっていませんか？",
+    "points": [
+      "半年に一度、カード明細から仕事用のサブスクを書き出す",
+      "最近使ったものと使っていないものに分ける",
+      "使っていないものは解約や安いプランの変更を考える"
+    ]
   }
 ]
