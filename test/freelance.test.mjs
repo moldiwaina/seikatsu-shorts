@@ -1,4 +1,5 @@
 // フリーランス版の完成条件のテスト（AI・Discord は使わない）: npm test
+// 配信の記録は 2026-12-30 時点の写しを使う（本物は毎日増えるので、日付を決めた試算が合わなくなるため）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.SERIES_ID = 'freelance';
@@ -9,7 +10,7 @@ const { generateScript, validate, buildSegments } = await import('../pipeline/ll
 const { buildCards, buildSlides, buildManga } = await import('../pipeline/formats.mjs');
 
 const seeds = readJson(p('data/freelance.json'));
-const history = readJson(p('data/history.json'), []);
+const history = readJson(p('test/fixtures/history-2026-12-30.json'));
 const byId = new Map(seeds.map((s) => [s.id, s]));
 const addDays = (d, n) => new Date(Date.parse(d) + n * 86400e3).toISOString().slice(0, 10);
 function simulate(start, days, h = history) {

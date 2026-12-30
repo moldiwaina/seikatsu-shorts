@@ -2,13 +2,22 @@
 // 新着: 承認ずみで期限内のものを先に出す。3日に1回は固定の題材をはさむ（締切が7日以内なら新着を優先）
 // 固定の題材:
 // 順番: まだ出していないもの → 時期が合うもの → 前回から日がたったもの
-// 制約: 同じ分野は2日続けない / 豆知識は4日に1回
+// 制約: 同じ分野は2日続けない / 豆知識は4日に1回 / 同じ内容（same の印が同じ）の題材は、もう片方のシリーズに出してから30日は出さない
+const DAY = 86400e3;
+const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 const TIP_EVERY = 4;
 const REST_DAYS = 90; // 出してから90日以内のものは、時期が合っても後回し
 
-export function pickFixed(seeds, history, date) {
-  const pool = seeds.filter((s) => s.verified || s.tip);
-  const byId = new Map(pool.map((s) => [s.id, s]));
+export const EVENT_GAP = 30; // 同じ話題・同じ内容を、もう片方のシリーズに出さない日数
+
+// others: もう片方のシリーズの固定の題材
+export function pickFixed(seeds, history, date, others = []) {
+  const all = seeds.filter((s) => s.verified || s.tip);
+  const sameOf = new Map(others.filter((s) => s.same).map((s) => [s.id, s.same]));
+  const blocked = new Set(history.filter((h) => sameOf.has(h.id) && days(h.date, date) < EVENT_GAP).map((h) => sameOf.get(h.id)));
+  const open = all.filter((s) => !blocked.has(s.same));
+  const pool = open.length ? open : all;
+  const byId = new Map(all.map((s) => [s.id, s]));
   const past = history.filter((h) => byId.has(h.id));
   const last = new Map(); // id → 最後に出した日
   for (const h of past) if (h.date > (last.get(h.id) || '')) last.set(h.id, h.date);
@@ -41,11 +50,8 @@ export function pickFixed(seeds, history, date) {
   )[0];
 }
 
-const DAY = 86400e3;
-const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 export const NEWS_RUN = 2; // 新着を続けて出すのは2日まで（3日に1回は固定の題材）
 export const URGENT_DAYS = 7;
-export const EVENT_GAP = 30; // 同じ話題を、もう片方のシリーズに出さない日数
 export const ANGLE_GAP = 7; // 別の切り口（angle）として承認したものの間隔
 
 // 今日出してよい新着
@@ -58,7 +64,7 @@ export function liveNews({ series, news, history, date }) {
   });
 }
 
-export function pickTopic({ series, seeds, news, history, date }) {
+export function pickTopic({ series, seeds, others, news, history, date }) {
   const live = liveNews({ series, news, history, date });
   const urgent = (n) => !!n.deadline && days(date, n.deadline) <= URGENT_DAYS;
   live.sort((a, b) => urgent(b) - urgent(a) || a.until.localeCompare(b.until) || b.published.localeCompare(a.published));
@@ -68,5 +74,5 @@ export function pickTopic({ series, seeds, news, history, date }) {
     const run = mine.length - 1 - mine.findLastIndex((h) => !h.news); // 直前まで新着が何日続いたか
     if (urgent(live[0]) || run < NEWS_RUN) return live[0];
   }
-  return pickFixed(seeds, history, date);
+  return pickFixed(seeds, history, date, others);
 }

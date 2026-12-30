@@ -26,7 +26,9 @@ const pool = (source === 'jgrants' ? readJson(p('data/jgrants.json'), []) : read
 if (!pool.length) throw new Error(`題材がありません (${source})`);
 const freelance = SERIES_ID === 'freelance' && source === 'seeds';
 const news = source === 'seeds' ? loadNews() : [];
-const seed = args.topic ? [...pool, ...news].find((s) => s.id === args.topic) : pickTopic({ series: SERIES_ID, seeds: pool, news, history, date: today() });
+// もう片方のシリーズの題材（同じ内容が近い日に重ならないように見る）
+const others = source === 'seeds' ? Object.entries(SERIES_CONFIG).flatMap(([id, c]) => (id === SERIES_ID ? [] : readJson(p(c.seeds), []))) : [];
+const seed = args.topic ? [...pool, ...news].find((s) => s.id === args.topic) : pickTopic({ series: SERIES_ID, seeds: pool, others, news, history, date: today() });
 if (!seed) throw new Error(`題材が見つかりません: ${args.topic}`);
 console.log(`📌 [${SERIES}] 題材: ${seed.name} (${seed.id})`);
 

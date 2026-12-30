@@ -1,4 +1,5 @@
 // 新着の仕組みの完成条件のテスト（AI・Discord・ネットは使わない）: npm test
+// 配信の記録は 2026-12-30 時点の写しを使う（本物は毎日増えるので、日付を決めた試算が合わなくなるため）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ const { addPicked } = await import('../pipeline/news-add.mjs');
 const { generateScript, validate, buildSegments } = await import('../pipeline/llm.mjs');
 const { buildCards, buildSlides, buildManga } = await import('../pipeline/formats.mjs');
 
-const main = readJson(p('data/seeds.json')), freelance = readJson(p('data/freelance.json')), history = readJson(p('data/history.json'), []);
+const main = readJson(p('data/seeds.json')), freelance = readJson(p('data/freelance.json')), history = readJson(p('test/fixtures/history-2026-12-30.json'));
 const URL1 = 'https://www.mhlw.go.jp/stf/newpage_00001.html';
 const quote = '申請の期限は令和9年1月31日です。給付額は1人あたり3万円を予定しています。';
 const page = (u) => (u === URL1 ? { url: u, blocked: null, text: `お知らせ ${quote} 詳しくは窓口へ。` } : null);
@@ -108,6 +109,45 @@ test('6. 一般向けの固定の題材は、90日で重ならず、同じ分野
       }
       assert.equal(new Set(run.map((s) => s.id)).size, 90, `${start} 重複`);
       for (let i = 1; i < 90; i++) assert.notEqual(run[i].category, run[i - 1].category, `${start} ${i}日目`);
+    }
+  }
+});
+
+test('6c. 両シリーズを合わせて90日: 同じ内容は30日あき、重複・分野の連続なし、豆知識は4日に1回、1〜3月は時期の題材が先', () => {
+  const pairs = main.filter((s) => s.same).map((s) => [s, freelance.filter((f) => f.same === s.same)]);
+  assert.ok(pairs.length >= 11);
+  for (const [s, f] of pairs) assert.equal(f.length, 1, s.id);
+  assert.equal(freelance.filter((f) => f.same).length, pairs.length);
+  for (const start of ['2026-12-31', '2027-01-10', '2027-02-01', '2027-03-01', '2027-04-01', '2027-06-15', '2027-10-01']) {
+    for (const h of [history, []]) {
+      const past = [...h], runs = { main: [], freelance: [] }, lastSame = {};
+      for (const x of h) for (const [k, pool] of [['main', main], ['freelance', freelance]]) {
+        const s = pool.find((y) => y.id === x.id);
+        if (s?.same) lastSame[`${k}:${s.same}`] = x.date;
+      }
+      for (let i = 0; i < 90; i++) {
+        const date = addDays(start, i);
+        for (const [k, seeds, others] of [['main', main, freelance], ['freelance', freelance, main]]) {
+          const s = pickTopic({ series: k, seeds, others, news: [], history: past, date });
+          const before = lastSame[`${k === 'main' ? 'freelance' : 'main'}:${s.same}`];
+          if (s.same && before) assert.ok(Date.parse(date) - Date.parse(before) >= EVENT_GAP * 86400e3, `${date} ${s.id} は ${before} と近い`);
+          if (s.same) lastSame[`${k}:${s.same}`] = date;
+          runs[k].push(s);
+          past.push({ id: s.id, date });
+        }
+      }
+      for (const [k, run] of Object.entries(runs)) {
+        assert.equal(new Set(run.map((s) => s.id)).size, 90, `${start} ${k} 重複`);
+        for (let i = 1; i < 90; i++) assert.notEqual(run[i].category, run[i - 1].category, `${start} ${k} ${i}日目`);
+      }
+      const tips = runs.freelance.flatMap((s, i) => (s.tip ? [i] : []));
+      for (let i = 1; i < tips.length; i++) assert.equal(tips[i] - tips[i - 1], 4, start);
+      const month = Number(start.slice(5, 7));
+      if (h.length && month <= 3) {
+        const first = runs.freelance.filter((s) => !s.tip).slice(0, 7);
+        assert.ok(first.every((s) => s.months?.includes(month)), `${start} 時期の題材が先でない`);
+        assert.ok(first.filter((s) => s.category === '確定申告').length >= 3, start);
+      }
     }
   }
 });

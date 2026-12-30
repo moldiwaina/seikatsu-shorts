@@ -167,7 +167,8 @@
     "facts": "総務省の制度。自治体に寄附をすると、寄附額のうち2,000円を超える部分について一定の上限まで所得税・住民税から控除される。上限額は所得や家族構成によって異なる。確定申告が不要な給与所得者等で寄附先が5団体以内の場合、ワンストップ特例制度を申請すれば確定申告不要。",
     "sourceName": "総務省",
     "url": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/furusato/mechanism/deduction.html",
-    "verified": "2026-12-10"
+    "verified": "2026-12-10",
+    "same": "furusato-nouzei"
   },
   {
     "id": "kihon-teate",
@@ -299,7 +300,8 @@
     "facts": "生命保険料、介護医療保険料、個人年金保険料を支払った場合の所得控除。合計額が12万円を超える場合は12万円となる。平成24年1月1日以後の契約は、3つの区分ごとに一律の上限が4万円。23歳未満の扶養親族がいる場合、令和8年分と令和9年分は新生命保険料の控除が最高6万円となる。保険期間が5年未満の生命保険などの中には対象外のものがある。",
     "sourceName": "国税庁",
     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1140.htm",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "seimei-hoken"
   },
   {
     "id": "jishin-hoken",
@@ -349,7 +351,8 @@
     "facts": "自己または生計を一にする配偶者その他の親族が負担すべき社会保険料を支払った場合、その年に実際に支払った金額または給与や公的年金から差し引かれた金額の全額が所得控除の対象。国民年金、国民健康保険、介護保険などの保険料が含まれる。国民年金の保険料は、金額を証する書類の添付または提示が必要。",
     "sourceName": "国税庁",
     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "shakai-hoken"
   },
   {
     "id": "shougai-koujo",
@@ -491,7 +494,8 @@
     "facts": "確定申告書を提出する義務のない人でも、源泉徴収された所得税額などが年間の所得について計算した税額より多いときは、確定申告で還付を受けられる。その年の翌年1月1日から5年間提出できる。年の途中で退職して年末調整を受けていない場合、多額の医療費を支出した場合などが例。源泉徴収税額が0円の人は還付される税額がない。",
     "sourceName": "国税庁",
     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "kanpu-shinkoku"
   },
   {
     "id": "taishoku-shinkoku",
@@ -558,7 +562,8 @@
     "facts": "大部分の給与所得者は年末調整で納税が完了し確定申告は不要だが、給与の年間収入金額が2,000万円を超える人、給与を1か所から受けていて給与所得と退職所得を除く所得の合計額が20万円を超える人などは、確定申告が必要。給与を2か所以上から受けている人は、年末調整されなかった給与の収入金額とほかの所得の合計で判断する。源泉徴収ありの特定口座の利益などで申告しないことを選んだものは、所得の合計に含めない。",
     "sourceName": "国税庁",
     "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "fukugyou-shinkoku"
   },
   {
     "id": "iryouhi-hani",
@@ -805,7 +810,8 @@
     "facts": "国民年金第1号被保険者が出産した際、出産予定日または出産日が属する月の前月から4か月間の保険料が免除される。多胎妊娠の場合は3か月前から6か月間。免除された期間も納付したものとして老齢基礎年金の額に反映される。届出は出産予定日の6か月前から可能で、出産後も届け出できる。妊娠85日以上の出産が対象で、死産、流産、早産を含む。",
     "sourceName": "日本年金機構",
     "url": "https://www.nenkin.go.jp/service/kokunen/menjo/20180810.html",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "sanzen-nenkin"
   },
   {
     "id": "nenkin-zennou",
@@ -827,7 +833,8 @@
     "facts": "国民年金保険料は、一定期間の保険料をまとめて前払い（前納）すると割引が適用される。2年前納、1年前納、6カ月前納があり、毎月納付と比べた割引額は2年前納が最も大きい。口座振替の前納は、納付書やクレジットカード払いより割引額が大きい。",
     "sourceName": "日本年金機構",
     "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/zenno.html",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "nenkin-zennou"
   },
   {
     "id": "fuka-nenkin",
@@ -844,7 +851,8 @@
     "facts": "国民年金第1号被保険者や任意加入被保険者（65歳未満）が、定額保険料に上乗せして月額400円の付加保険料を納付し、将来の老齢基礎年金の額を増やす制度。申し出をした月の分から納付を開始する。保険料の免除や納付猶予、学生納付特例を受けている人、国民年金基金の加入員は納付できない。産前産後免除の場合は納付できる。",
     "sourceName": "日本年金機構",
     "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/fukanofu.html",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "fuka-nenkin"
   },
   {
     "id": "ninni-kanyuu",
@@ -987,7 +995,8 @@
     "facts": "iDeCo（個人型確定拠出年金）は、加入者が自分で掛金を拠出し運用する任意の私的年金制度。掛金は全額所得控除、運用益は運用中非課税、受け取り時は公的年金等控除または退職所得控除の対象。給付は原則60歳に到達した場合に受給でき、加入者等期間が10年に満たない場合は開始年齢が遅くなる。給付額は掛金と運用益の合計で決まる。",
     "sourceName": "厚生労働省",
     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/kyoshutsu/ideco.html",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "ideco"
   },
   {
     "id": "gendogaku",
@@ -1091,7 +1100,8 @@
     "facts": "退職日までに継続して2か月以上の被保険者期間があれば、退職後も健康保険を任意継続できる。退職日の翌日から20日以内に手続きが必要。期間は2年間。保険料は事業主負担分も負担するため退職時の2倍となるが、上限がある。退職後の選択肢には、任意継続、国民健康保険、家族の健康保険（被扶養者）がある。",
     "sourceName": "協会けんぽ",
     "url": "https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "nin-kei"
   },
   {
     "id": "shitei-nanbyou",
@@ -1407,7 +1417,8 @@
     "facts": "労災保険は、労働者の業務上の事由または通勤による傷病等に対して必要な保険給付を行う制度。一人でも労働者を使用する事業は、原則として業種や規模を問わず適用される。アルバイトやパートタイマー等の雇用形態は関係ない。費用は原則として事業主の負担する保険料でまかなわれる。複数の会社で働く人は、すべての会社の賃金を合算して給付額が決まる。",
     "sourceName": "厚生労働省",
     "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/index.html",
-    "verified": "2026-12-30"
+    "verified": "2026-12-30",
+    "same": "rousai"
   },
   {
     "id": "miharai-chingin",

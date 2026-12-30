@@ -16,7 +16,7 @@ const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && 
 // --- 題材に入れてよい欄（これ以外があれば受け付けない）---
 const COMMON = ['id', 'series', 'event', 'name', 'category', 'plain', 'tone', 'audience', 'hook', 'points', 'condition', 'facts', 'sourceName', 'url', 'refs', 'merit', 'demerit', 'fit', 'asOf'];
 const NEWS_KEYS = [...COMMON, 'angle', 'published', 'deadline', 'until', 'tentative'];
-const FIXED_KEYS = [...COMMON, 'to', 'months', 'taxNote'];
+const FIXED_KEYS = [...COMMON, 'to', 'months', 'taxNote', 'same'];
 export const KEEP_DAYS = 30; // 発表から出してよい日数
 export const CLOSE_DAYS = 3; // 締切の何日前まで出すか
 

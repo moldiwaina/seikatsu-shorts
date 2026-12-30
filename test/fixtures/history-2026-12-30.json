@@ -1,0 +1,232 @@
+[
+  {
+    "id": "jidou-teate",
+    "date": "2026-12-10",
+    "provider": "template"
+  },
+  {
+    "id": "kougaku-ryouyou",
+    "date": "2026-12-10",
+    "provider": "template"
+  },
+  {
+    "id": "kougaku-ryouyou",
+    "date": "2026-12-10",
+    "provider": "template"
+  },
+  {
+    "id": "shussan-ichijikin",
+    "date": "2026-12-10",
+    "provider": "template"
+  },
+  {
+    "id": "jukyo-kakuho",
+    "date": "2026-12-10",
+    "provider": "gemini"
+  },
+  {
+    "id": "shoubyou-teate",
+    "date": "2026-12-11",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-aoiro-75",
+    "date": "2026-12-11",
+    "provider": "gemini"
+  },
+  {
+    "id": "kyouiku-kunren",
+    "date": "2026-12-12",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-shoukibo-kyosai",
+    "date": "2026-12-12",
+    "provider": "template"
+  },
+  {
+    "id": "nenkin-menjo",
+    "date": "2026-12-13",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-safety-kyosai",
+    "date": "2026-12-13",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-safety-kyosai",
+    "date": "2026-12-13",
+    "provider": "gemini"
+  },
+  {
+    "id": "furusato-nouzei",
+    "date": "2026-12-14",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-ideco-75",
+    "date": "2026-12-14",
+    "provider": "gemini"
+  },
+  {
+    "id": "kihon-teate",
+    "date": "2026-12-15",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-shougaku-genka",
+    "date": "2026-12-15",
+    "provider": "gemini"
+  },
+  {
+    "id": "ikukyu-kyufu",
+    "date": "2026-12-16",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-invoice-3wari",
+    "date": "2026-12-16",
+    "provider": "gemini"
+  },
+  {
+    "id": "koukou-shugaku",
+    "date": "2026-12-17",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-kiso-koujo",
+    "date": "2026-12-17",
+    "provider": "gemini"
+  },
+  {
+    "id": "seikatsu-fukushi-shikin",
+    "date": "2026-12-18",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-furusato-cap",
+    "date": "2026-12-18",
+    "provider": "gemini"
+  },
+  {
+    "id": "kougaku-ryouyou",
+    "date": "2026-12-19",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-freelance-law",
+    "date": "2026-12-19",
+    "provider": "gemini"
+  },
+  {
+    "id": "shussan-ichijikin",
+    "date": "2026-12-20",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-trouble110",
+    "date": "2026-12-20",
+    "provider": "gemini"
+  },
+  {
+    "id": "jidou-teate",
+    "date": "2026-12-21",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-fuka-nenkin",
+    "date": "2026-12-21",
+    "provider": "gemini"
+  },
+  {
+    "id": "jukyo-kakuho",
+    "date": "2026-12-22",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-nenkin-zennou",
+    "date": "2026-12-22",
+    "provider": "gemini"
+  },
+  {
+    "id": "shoubyou-teate",
+    "date": "2026-12-23",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-aoiro-75",
+    "date": "2026-12-23",
+    "provider": "gemini"
+  },
+  {
+    "id": "kyouiku-kunren",
+    "date": "2026-12-24",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-shoukibo-kyosai",
+    "date": "2026-12-24",
+    "provider": "gemini"
+  },
+  {
+    "id": "nenkin-menjo",
+    "date": "2026-12-25",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-safety-kyosai",
+    "date": "2026-12-25",
+    "provider": "gemini"
+  },
+  {
+    "id": "furusato-nouzei",
+    "date": "2026-12-26",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-ideco-75",
+    "date": "2026-12-26",
+    "provider": "gemini"
+  },
+  {
+    "id": "kihon-teate",
+    "date": "2026-12-27",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-shougaku-genka",
+    "date": "2026-12-27",
+    "provider": "gemini"
+  },
+  {
+    "id": "ikukyu-kyufu",
+    "date": "2026-12-28",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-invoice-3wari",
+    "date": "2026-12-28",
+    "provider": "gemini"
+  },
+  {
+    "id": "koukou-shugaku",
+    "date": "2026-12-29",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-kiso-koujo",
+    "date": "2026-12-29",
+    "provider": "gemini"
+  },
+  {
+    "id": "seikatsu-fukushi-shikin",
+    "date": "2026-12-30",
+    "provider": "gemini"
+  },
+  {
+    "id": "fl-furusato-cap",
+    "date": "2026-12-30",
+    "provider": "gemini"
+  }
+]
